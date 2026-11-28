@@ -266,15 +266,22 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
 
 <section class="view" id="v-swp">
   <h1>Scambia volti</h1>
-  <p class="lead">Metti il tuo volto, o quello di chi è d’accordo, in una foto o in un video.</p>
+  <p class="lead">Metti il tuo volto, o quello di chi è d’accordo, in una foto o in un video. Oppure rifai un video con persone diverse.</p>
   <div class="keycard" data-keycard hidden></div>
-  <span class="flabel" id="swp-tm">Dove cambiare il volto</span>
-  <div class="seg" role="group" aria-labelledby="swp-tm"><button data-act="swp-target" data-v="image" aria-pressed="true">In una foto</button><button data-act="swp-target" data-v="video" aria-pressed="false">In un video</button></div>
+  <span class="flabel" id="swp-wm">Cosa cambiare</span>
+  <div class="seg" id="swp-what" role="group" aria-labelledby="swp-wm"><button data-act="swp-what" data-v="face" aria-pressed="true">Solo il volto</button><button data-act="swp-what" data-v="person" aria-pressed="false">Tutta la persona</button></div>
+  <p class="hint" id="swp-what-hint"></p>
+  <div class="field" id="swp-target-field"><span class="flabel" id="swp-tm">Dove cambiare il volto</span>
+  <div class="seg" id="swp-target" role="group" aria-labelledby="swp-tm"><button data-act="swp-target" data-v="image" aria-pressed="true">In una foto</button><button data-act="swp-target" data-v="video" aria-pressed="false">In un video</button></div></div>
   <div class="stage empty" id="swp-stage" style="margin-top:14px"></div>
   <div class="linkrow" id="swp-link" hidden><div class="keyrow"><input class="in" id="swp-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/video.mp4" aria-label="Link del video"><button class="small" data-act="link-use" data-k="swp">Usa</button></div></div>
   <p class="hint" id="swp-info"></p>
-  <div class="field"><span class="flabel">I volti da mettere</span><div id="swp-face"></div><div id="swp-face2" style="margin-top:10px"></div><p class="hint" id="swp-face-hint"></p><p class="warn" id="swp-face-warn" hidden></p></div>
+  <p class="warn" id="swp-warn" hidden></p>
+  <div class="field" id="swp-people-field" hidden><div class="stagehead"><span class="flabel">Le nuove persone</span><span class="hint" id="swp-people-count" style="margin:0"></span></div><div class="stage empty" id="swp-people"></div><p class="hint">Una foto per persona, meglio a mezzo busto o a figura intera. Prendono il posto delle persone principali del video da sinistra a destra.</p></div>
+  <div class="field" id="swp-prompt-field" hidden><label class="flabel" for="swp-prompt">Chi diventa chi (facoltativo)</label><textarea id="swp-prompt" data-kind="swp" maxlength="2500" placeholder="Es. la persona della foto 1 prende il posto dell’uomo con la giacca, quella della foto 2 della donna a destra."></textarea></div>
+  <div class="field" id="swp-faces-field"><span class="flabel">I volti da mettere</span><div id="swp-face"></div><div id="swp-face2" style="margin-top:10px"></div><p class="hint" id="swp-face-hint"></p><p class="warn" id="swp-face-warn" hidden></p></div>
   <div class="field"><span class="flabel" id="swp-ml">Modello</span><div class="models" id="swp-models" role="radiogroup" aria-labelledby="swp-ml"></div></div>
+  <div class="opts" id="swp-opts" hidden></div>
   <div class="jobs" id="swp-jobs"></div>
   <div id="swp-results"></div>
   <div class="act"><div class="bar"><div class="est" id="swp-est"></div><button class="go" data-act="go" data-kind="swp">Scambia volto</button></div></div>
@@ -457,6 +464,11 @@ SWP_I.push({id:'hm-img2',name:'Face Swap foto, due volti',ep:'half-moon-ai/ai-fa
 SWP_V.push({id:'hm-vid2',name:'Face Swap video, due volti',ep:'half-moon-ai/ai-face-swap/faceswapvideomulti',rate:'prezzo su fal.ai',
   blurb:'Due volti in una volta: ognuno va sulla persona dello stesso genere.',opt:{},price:()=>NaN,
   build:o=>({source_face_url_1:o.face,source_gender_1:o.g1,source_face_url_2:o.face2,source_gender_2:o.g2,target_video_url:o.target})});
+const RECAST={id:'recast',name:'MiniMax H3 Max Recast',ep:'minimax/h3-max/recast',rate:'$0.23–0.32/s',max:4,
+  blurb:'Rifà il video con le persone delle tue foto: movimenti, inquadrature, tagli e audio restano gli stessi.',
+  opt:{res:{list:['768P','1080P'],def:'768P'},realism:{def:false}},
+  price:o=>o.srcDur?Math.max(0,o.srcDur*((o.res==='1080P'?0.17:0.085)+0.1485)-0.09):NaN,
+  build:o=>({video_url:o.video,reference_image_urls:o.refs,prompt:o.prompt||undefined,resolution:o.res,enhance_realism:o.realism})};
 const swpModel=()=>(F.swp.target==='video'?SWP_V:SWP_I)[S.swp.face2?1:0];
 const CHAIN=I2V.map(m=>({...m,id:'c-'+m.id,chain:m,opt:{...m.opt,end:false},blurb:m.blurb.replace(/ Accetta un fotogramma finale\./,'')}));
 const STEP={frame:'estraggo l’ultimo fotogramma',clip:'creo il seguito',merge:'unisco i video'};
@@ -478,24 +490,25 @@ for(const j of jobs){delete j.busy;if(typeof j.thumb==='string'&&!isHttps(j.thum
   else if(j.state==='submit'){j.state='error';j.err=UNCLEAR}}
 const F=store.get('forms',{})||{};
 for(const k of ['i2v','r2v','ext','swp'])F[k]={prompt:'',vals:{},...(F[k]||{})};
-F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;F.swp.target??='image';F.swp.g1??='male';F.swp.g2??='female';
-const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,face2:null,img:null,video:null}};
+F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;F.swp.target??='image';F.swp.what??='face';F.swp.g1??='male';F.swp.g2??='female';
+const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,face2:null,img:null,video:null,people:[]}};
 const saveJobs=()=>store.set('jobs',jobs.map(({busy,...j})=>j));
 const saveHist=()=>store.set('hist',hist);
 let fT;const saveForms=()=>{clearTimeout(fT);fT=setTimeout(()=>store.set('forms',F),250)};
 
 const LISTS={i2v:I2V,r2v:R2V};
-const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?[swpModel()]:LISTS[k];
+const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?(F.swp.what==='person'?[RECAST]:[swpModel()]):LISTS[k];
 function curModel(k){const l=curList(k),id=k==='ext'&&F.ext.mode==='chain'?F.ext.chain:F[k].model;return l.find(m=>m.id===id)||l[0]}
-const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V]:LISTS[k]||[]).find(m=>m.id===id);
+const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V,RECAST]:LISTS[k]||[]).find(m=>m.id===id);
 function vals(k,m){
   const o=m.opt;let v=F[k].vals[m.id];
-  if(!v)v=F[k].vals[m.id]={dur:o.dur?.def,res:o.res?.def,ar:o.ar?.def,audio:o.audio?.def,mode:o.mode?.def,neg:'',seed:''};
+  if(!v)v=F[k].vals[m.id]={dur:o.dur?.def,res:o.res?.def,ar:o.ar?.def,audio:o.audio?.def,mode:o.mode?.def,realism:o.realism?.def,neg:'',seed:''};
   if(o.dur){if(o.dur.list){if(!o.dur.list.includes(+v.dur))v.dur=o.dur.def}else v.dur=Math.min(o.dur.max,Math.max(o.dur.min,Math.round(+v.dur)||o.dur.def))}
   if(o.res&&!o.res.list.includes(v.res))v.res=o.res.def;
   if(o.ar&&!o.ar.list.includes(v.ar))v.ar=o.ar.def;
   if(o.mode&&!o.mode.list.includes(v.mode))v.mode=o.mode.def;
   if(o.audio&&typeof v.audio!=='boolean')v.audio=o.audio.def;
+  if(o.realism&&typeof v.realism!=='boolean')v.realism=o.realism.def;
   return v;
 }
 const convertRefs=(t,m,n)=>t.replace(/@(\d{1,2})(?!\d)/g,(all,d)=>(+d>=1&&+d<=n)?m.tok(+d):all);
@@ -675,6 +688,7 @@ function optsHTML(k){
   if(o.ar)h+=chips('ar','Formato',o.ar.list,v.ar,x=>AR[x]||x);
   if(o.mode)h+=chips('mode','Dove aggiungere',o.mode.list,v.mode,x=>x==='end'?'Alla fine':'All’inizio');
   if(o.audio)h+=`<label class="tg"><span>Audio generato</span><input type="checkbox" data-k="audio"${v.audio?' checked':''}></label>`;
+  if(o.realism)h+=`<label class="tg"><span>Più realismo (pelle e luci)</span><input type="checkbox" data-k="realism"${v.realism?' checked':''}></label>`;
   if(k==='ext'&&m.chain)h+=`<label class="tg"><span>Unisci al video di partenza</span><input type="checkbox" data-k="merge"${F.ext.merge?' checked':''}></label>`;
   if(o.neg||o.seed){
     h+='<details class="more"><summary>Altre opzioni</summary>';
@@ -684,10 +698,10 @@ function optsHTML(k){
   }
   return h||'<p class="hint" style="margin:0">Nessuna opzione da scegliere per questo modello.</p>';
 }
-function renderOpts(k){const box=$('#'+k+'-opts');if(box)box.innerHTML=optsHTML(k);renderEst(k)}
+function renderOpts(k){const box=$('#'+k+'-opts');if(box){box.innerHTML=optsHTML(k);if(k==='swp')box.hidden=!Object.keys(curModel(k).opt).length}renderEst(k)}
 function renderEst(k){
   const m=curModel(k),v=vals(k,m);
-  const p=m.price({...v,dur:+v.dur||0,n:Math.max(1,S.r2v.refs.length),end:!!S.i2v.end,srcDur:S.ext.src?.dur||0});
+  const p=m.price({...v,dur:+v.dur||0,n:Math.max(1,S.r2v.refs.length),end:!!S.i2v.end,srcDur:(k==='swp'?S.swp.video?.dur:S.ext.src?.dur)||0});
   $('#'+k+'-est').innerHTML=Number.isFinite(p)?`<span>Costo stimato</span><b>${money(p)}</b>`:'<span>Costo</span><b>vedi fal.ai</b>';
 }
 function renderI2V(){
@@ -717,9 +731,20 @@ function renderExt(){
   $('#ext-info').textContent=s?[s.name||'Video',s.dur?'durata '+secs(s.dur):'',s.size?(s.size/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':''].filter(Boolean).join(', '):'';
   renderExtWarn();renderEst('ext');
 }
+function renderPeople(){
+  const p=S.swp.people,box=$('#swp-people');
+  box.classList.toggle('empty',!p.length);box.classList.toggle('lit',p.length>0);
+  box.innerHTML=p.length?`<div class="refs">${p.map((r,i)=>`<div class="ref"><span class="refimg"><img src="${esc(r.preview)}" alt=""><span class="num">${i+1}</span></span><button class="refx" data-act="person-del" data-i="${i}" aria-label="Rimuovi la persona ${i+1}">${I.x}</button></div>`).join('')}${p.length<4?`<button class="refadd" data-act="person-add">${I.plus}<span>Aggiungi</span></button>`:''}</div>`
+    :`<button class="pick" data-act="person-add">${I.slide}<strong>Aggiungi le nuove persone</strong><span>Una foto per persona, fino a 4.</span></button>`;
+  $('#swp-people-count').textContent=p.length?`${p.length} di 4`:'fino a 4';
+}
 function renderSwp(){
-  const t=F.swp.target,st=$('#swp-stage');
-  for(const b of $$('#v-swp .seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===t));
+  const person=F.swp.what==='person',t=person?'video':F.swp.target,st=$('#swp-stage');
+  for(const b of $$('#swp-what button'))b.setAttribute('aria-pressed',String(b.dataset.v===F.swp.what));
+  for(const b of $$('#swp-target button'))b.setAttribute('aria-pressed',String(b.dataset.v===F.swp.target));
+  $('#swp-target-field').hidden=person;$('#swp-faces-field').hidden=person;$('#swp-people-field').hidden=!person;$('#swp-prompt-field').hidden=!person;
+  $('#swp-what-hint').textContent=person?'Rifà il video con le persone delle tue foto: cambiano volto, capelli, corporatura e vestiti.':'Cambia solo la faccia: il resto della persona resta com’è.';
+  $('#v-swp .go').textContent=person?'Cambia le persone':'Scambia volto';
   if(t==='image'){
     const s=S.swp.img;st.classList.toggle('empty',!s);st.classList.toggle('lit',!!s);
     st.innerHTML=s?`<img src="${esc(s.preview)}" alt="Foto in cui cambiare il volto"><div class="stage-acts"><button class="pill" data-act="swp-img">Cambia</button><button class="pill ic" data-act="swp-img-clear" aria-label="Rimuovi la foto">${I.x}</button></div>`
@@ -728,7 +753,7 @@ function renderSwp(){
   }else{
     const s=S.swp.video;st.classList.toggle('empty',!s);st.classList.toggle('lit',!!s);
     st.innerHTML=s?`<video src="${esc(vsrc(s.preview))}" controls playsinline muted preload="metadata"></video><div class="stage-acts"><button class="pill ic" data-act="swp-vid-clear" aria-label="Rimuovi il video">${I.x}</button></div>`
-      :`<div class="pick">${I.film}<strong>Scegli il video</strong><span>Va meglio una clip breve in cui il volto si vede bene.</span><div class="srcbtns"><button class="small" data-act="src-gal" data-k="swp">Dalla galleria</button><button class="small" data-act="src-file" data-k="swp">Dal telefono</button><button class="small" data-act="src-link" data-k="swp">Da link</button></div></div>`;
+      :`<div class="pick">${I.film}<strong>${person?'Scegli il video da rifare':'Scegli il video'}</strong><span>${person?'Da 5 a 30 secondi, con le persone ben visibili.':'Va meglio una clip breve in cui il volto si vede bene.'}</span><div class="srcbtns"><button class="small" data-act="src-gal" data-k="swp">Dalla galleria</button><button class="small" data-act="src-file" data-k="swp">Dal telefono</button><button class="small" data-act="src-link" data-k="swp">Da link</button></div></div>`;
     $('#swp-info').textContent=s?[s.name||'Video',s.dur?'durata '+secs(s.dur):'',s.size?(s.size/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':''].filter(Boolean).join(', '):'';
   }
   const f=S.swp.face,f2=S.swp.face2,two=!!f2,where=t==='video'?'nel video':'nella foto';
@@ -737,9 +762,11 @@ function renderSwp(){
     :`<button class="endpick" data-act="face-pick">${I.plus}<span><b>Scegli il volto</b><br>Il tuo o di chi è d’accordo.</span></button>`)+(f?gender(1):'');
   $('#swp-face2').innerHTML=!f?'':f2?`<div class="endhas"><img src="${esc(f2.preview)}" alt=""><span><b>Volto 2</b><br>Va sulla persona del genere indicato.</span><button class="pill ic" data-act="face2-clear" aria-label="Rimuovi il secondo volto">${I.x}</button></div>${gender(2)}`
     :`<button class="endpick" data-act="face2-pick">${I.plus}<span><b>Aggiungi un secondo volto</b> (facoltativo)<br>Per due persone ${where}.</span></button>`;
+  if(person)renderPeople();
+  const sv=S.swp.video,ww=$('#swp-warn');ww.hidden=!(person&&sv&&sv.dur&&(sv.dur<5||sv.dur>30));ww.textContent='Per cambiare le persone il video deve durare da 5 a 30 secondi.';
   $('#swp-face-hint').textContent=two?`Ogni volto va sulla persona dello stesso genere ${where}. Vanno meglio foto frontali e nitide, con un solo viso.`:'Va meglio una foto frontale e nitida, con un solo viso.';
   const w=$('#swp-face-warn');w.hidden=!(two&&F.swp.g1===F.swp.g2);w.textContent='Con due volti dello stesso genere il modello non sa chi è chi: potrebbe scambiarli tra loro.';
-  renderModels('swp');renderEst('swp');
+  renderModels('swp');renderOpts('swp');
 }
 function setVid(k,s){
   if(k==='swp'){S.swp.video=s;renderSwp()}else{S.ext.src=s;renderExt()}
@@ -876,11 +903,12 @@ async function go(k,btn){
   await modeReady;
   const iss=setupIssue();
   if(iss){if(iss.btn)openSettings(MODE==='server'?'Inserisci la password dell’app per generare.':'Incolla la tua chiave fal.ai per generare.');else{toast(iss.t+': '+iss.d);window.scrollTo({top:0,behavior:'smooth'})}return}
-  const m=curModel(k),v=vals(k,m),pe=$('#'+k+'-prompt'),prompt=pe?pe.value.trim():'';
+  const m=curModel(k),v=vals(k,m),pe=$('#'+k+'-prompt'),prompt=pe&&!(k==='swp'&&F.swp.what!=='person')?pe.value.trim():'';
   if(k==='i2v'&&!S.i2v.image)return need('Scegli prima una foto.','#i2v-stage');
   if(k==='r2v'){if(!S.r2v.refs.length)return need('Aggiungi almeno un’immagine di riferimento.','#r2v-stage');if(S.r2v.refs.length>m.max)return need(`${m.name} usa al massimo ${m.max} immagini: rimuovine qualcuna.`,'#r2v-stage')}
   if(k==='ext'&&!S.ext.src)return need('Scegli il video da estendere.','#ext-stage');
-  if(k==='swp'){const vid=F.swp.target==='video';if(!(vid?S.swp.video:S.swp.img))return need(vid?'Scegli il video in cui cambiare il volto.':'Scegli la foto in cui cambiare il volto.','#swp-stage');if(!S.swp.face)return need('Scegli il volto da mettere.','#swp-face')}
+  if(k==='swp'&&F.swp.what==='person'){const sv=S.swp.video;if(!sv)return need('Scegli il video da rifare.','#swp-stage');if(!S.swp.people.length)return need('Aggiungi almeno una foto della nuova persona.','#swp-people');if(sv.dur&&(sv.dur<5||sv.dur>30))return need('Il video deve durare da 5 a 30 secondi.','#swp-stage')}
+  else if(k==='swp'){const vid=F.swp.target==='video';if(!(vid?S.swp.video:S.swp.img))return need(vid?'Scegli il video in cui cambiare il volto.':'Scegli la foto in cui cambiare il volto.','#swp-stage');if(!S.swp.face)return need('Scegli il volto da mettere.','#swp-face')}
   if((m.chain?m.chain.np:m.np)&&!prompt)return need('Scrivi cosa deve succedere nel video.','#'+k+'-prompt');
   btn.disabled=true;setTimeout(()=>{btn.disabled=false},1500);
   const seed=String(v.seed??'').trim();
@@ -889,15 +917,16 @@ async function go(k,btn){
   const chain=k==='ext'&&m.chain;
   const j={id:uid(),kind:k,modelId:m.id,modelName:chain?m.name+', dall’ultimo fotogramma':m.name,o,state:'upload',prog:0,created:Date.now(),ctx:{},si:0,
     steps:chain?(F.ext.merge?['frame','clip','merge']:['frame','clip']):['main'],
-    est:m.price({...o,n:S.r2v.refs.length,end:k==='i2v'&&!!S.i2v.end,srcDur:S.ext.src?.dur||0}),
-    thumb:k==='i2v'?S.i2v.image.preview:k==='r2v'?S.r2v.refs[0].preview:k==='swp'?S.swp.face.preview:null};
+    est:m.price({...o,n:S.r2v.refs.length,end:k==='i2v'&&!!S.i2v.end,srcDur:(k==='swp'?S.swp.video?.dur:S.ext.src?.dur)||0}),
+    thumb:k==='i2v'?S.i2v.image.preview:k==='r2v'?S.r2v.refs[0].preview:k==='swp'?(F.swp.what==='person'?S.swp.people[0].preview:S.swp.face.preview):null};
   jobs.unshift(j);saveJobs();renderJobs();flash(k);
   setTimeout(()=>$('#'+k+'-jobs .job')?.scrollIntoView({behavior:'smooth',block:'center'}),900);
   const prog=p=>{j.prog=p;liveText(j)};
   try{
     if(k==='i2v'){const two=!!S.i2v.end;o.image=await ensureUrl(S.i2v.image,p=>prog(two?p/2:p));if(two)o.end=await ensureUrl(S.i2v.end,p=>prog(.5+p/2));j.thumb=o.image}
     if(k==='r2v'){const n=S.r2v.refs.length;let d=0;o.refs=await Promise.all(S.r2v.refs.map(r=>ensureUrl(r).then(u=>{prog(++d/n);return u})));j.thumb=o.refs[0]}
-    if(k==='swp'){const vid=F.swp.target==='video',t=vid?S.swp.video:S.swp.img;o.media=vid?'video':'image';const n=S.swp.face2?3:2;o.face=await ensureUrl(S.swp.face,p=>prog(p/n));if(S.swp.face2){o.face2=await ensureUrl(S.swp.face2,p=>prog((1+p)/n));o.g1=F.swp.g1;o.g2=F.swp.g2}o.target=await ensureUrl(t,p=>prog((n-1+p)/n));j.thumb=o.face;if(vid)o.srcDur=t.dur||null}
+    if(k==='swp'&&F.swp.what==='person'){const pp=S.swp.people,n=pp.length+1;let d=0;o.what='person';o.media='video';o.refs=await Promise.all(pp.map(r=>ensureUrl(r).then(u=>{prog(++d/n);return u})));o.video=await ensureUrl(S.swp.video,p=>prog((n-1+p)/n));o.srcDur=S.swp.video.dur||null;j.thumb=o.refs[0]}
+    else if(k==='swp'){const vid=F.swp.target==='video',t=vid?S.swp.video:S.swp.img;o.media=vid?'video':'image';const n=S.swp.face2?3:2;o.face=await ensureUrl(S.swp.face,p=>prog(p/n));if(S.swp.face2){o.face2=await ensureUrl(S.swp.face2,p=>prog((1+p)/n));o.g1=F.swp.g1;o.g2=F.swp.g2}o.target=await ensureUrl(t,p=>prog((n-1+p)/n));j.thumb=o.face;if(vid)o.srcDur=t.dur||null}
     if(k==='ext'){const s=S.ext.src;o.video=await ensureUrl(s,prog);o.srcDur=s.dur||null;o.parent=s.fromId||null;if(m.opt.mode)o.mode=v.mode}
     j.ready=true;
     await runStep(j);
@@ -947,8 +976,13 @@ function openView(h){
 }
 function reuse(h){
   const k=h.kind,m=findModel(k,h.modelId);if(!m||!h.o)return;
+  if(k==='swp'&&h.o.what==='person'){
+    F.swp.what='person';S.swp.video=h.o.video?{url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null}:null;S.swp.people=(h.o.refs||[]).map(u=>({url:u,preview:u}));
+    const v=vals(k,m);for(const key of ['res','realism'])if(h.o[key]!==undefined)v[key]=h.o[key];
+    F.swp.prompt=h.prompt||'';$('#swp-prompt').value=F.swp.prompt;saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
+  }
   if(k==='swp'){
-    const vid=h.o.media==='video';F.swp.target=vid?'video':'image';S.swp.face=h.o.face?{url:h.o.face,preview:h.o.face}:null;S.swp.face2=h.o.face2?{url:h.o.face2,preview:h.o.face2}:null;if(h.o.g1)F.swp.g1=h.o.g1;if(h.o.g2)F.swp.g2=h.o.g2;
+    F.swp.what='face';const vid=h.o.media==='video';F.swp.target=vid?'video':'image';S.swp.face=h.o.face?{url:h.o.face,preview:h.o.face}:null;S.swp.face2=h.o.face2?{url:h.o.face2,preview:h.o.face2}:null;if(h.o.g1)F.swp.g1=h.o.g1;if(h.o.g2)F.swp.g2=h.o.g2;
     if(vid)S.swp.video=h.o.target?{url:h.o.target,preview:h.o.target,name:'Video di partenza',dur:h.o.srcDur||null}:null;else S.swp.img=h.o.target?{url:h.o.target,preview:h.o.target}:null;
     saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
   }
@@ -1022,6 +1056,11 @@ document.addEventListener('click',async e=>{
       $('#'+k+'-link').hidden=true;setVid(k,{url:u,preview:u,name:'Video da link'});break}
     case'ext-clear':S.ext.src=null;renderExt();break;
     case'swp-target':F.swp.target=el.dataset.v;saveForms();renderSwp();break;
+    case'swp-what':F.swp.what=el.dataset.v;saveForms();renderSwp();break;
+    case'person-add':{const room=4-S.swp.people.length;if(room<=0)break;const fs=await pickFiles('image/*',true);if(!fs.length)break;
+      if(fs.length>room)toast(`Aggiunte ${room} foto: al massimo 4 persone.`);
+      for(const f of fs.slice(0,room)){try{S.swp.people.push(await imageSlot(f))}catch(err){toast(err.message)}}renderSwp();break}
+    case'person-del':S.swp.people.splice(+el.dataset.i,1);renderSwp();break;
     case'swp-img':{const[f]=await pickFiles('image/*');if(!f)break;S.swp.img=await imageSlot(f);renderSwp();break}
     case'swp-img-clear':S.swp.img=null;renderSwp();break;
     case'swp-vid-clear':S.swp.video=null;renderSwp();break;
@@ -1069,7 +1108,7 @@ window.addEventListener('beforeunload',e=>{if(jobs.some(j=>j.state==='upload'||j
 setInterval(()=>{for(const j of jobs)if(j.state==='running'||j.state==='queued')liveText(j)},1000);
 
 /* ---------- Avvio ---------- */
-for(const k of ['i2v','r2v','ext'])$('#'+k+'-prompt').value=F[k].prompt||'';
+for(const k of ['i2v','r2v','ext','swp'])$('#'+k+'-prompt').value=F[k].prompt||'';
 renderI2V();renderR2V();renderExt();renderSwp();renderMode();
 for(const k of ['i2v','r2v','ext']){renderModels(k);renderOpts(k)}
 renderJobs();renderResults();renderGallery();refreshKeyUI();
