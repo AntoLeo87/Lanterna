@@ -33,7 +33,7 @@
   --pl:max(16px,env(safe-area-inset-left));--pr:max(16px,env(safe-area-inset-right));
 }
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:80px;scroll-padding-bottom:calc(var(--tab) + var(--sb) + 96px)}
 body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent;
   background:radial-gradient(120% 50% at 50% -8%,rgba(207,232,255,.10),rgba(207,232,255,0) 62%) no-repeat,var(--bg)}
 button,input,textarea{font:inherit;color:inherit}
@@ -178,7 +178,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--lume)}
 
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tile{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--s1);text-align:left;color:var(--ink)}
+.tile{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--s1);text-align:left;color:var(--ink)}
 .tile video,.tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#0e0508;pointer-events:none}
 .cap{display:block;padding:8px 10px 10px;font-size:13px;color:var(--mute);line-height:1.35}
 .cap b{display:block;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -208,7 +208,35 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-@media(prefers-reduced-motion:reduce){.stage.flash::after,.job.run::after{animation:none}.toast,.stage{transition:none}}
+/* Montaggio */
+.tile.sel::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--lume);pointer-events:none}
+.tile .num{top:8px;bottom:auto}
+.pickfoot{position:sticky;bottom:0;z-index:2;margin-top:8px;padding:18px 0 calc(10px + var(--sb));background:linear-gradient(rgba(40,19,26,0),var(--s1) 32%)}
+.pickfoot .go{width:100%}
+.galbar{margin:-6px 0 18px}
+.mon{padding:14px}
+.strip{display:flex;gap:3px;height:36px;margin:0 0 14px;border-radius:10px;overflow:hidden}
+.strip span{flex:var(--g,1) 1 0;min-width:22px;display:grid;place-items:center;background:rgba(207,232,255,.12);color:var(--lume);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;transition:flex-grow .3s}
+.strip span:nth-child(even){background:rgba(207,232,255,.22)}
+.strip.dense span{min-width:4px;font-size:0}
+.clips{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.clip{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:16px;background:var(--s2)}
+.cth{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#0e0508}
+.cth video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cth .num{left:4px;bottom:4px;min-width:24px;height:24px;padding:0 5px;border-radius:8px;font-size:13px}
+.cinfo{font-size:14px;line-height:1.35;color:var(--mute)}
+.cinfo b{display:block;color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cacts{display:grid;grid-template-columns:44px 44px;grid-template-rows:32px 32px}
+.cacts [data-act=mon-up]{grid-area:1/1}.cacts [data-act=mon-down]{grid-area:2/1}.cacts [data-act=mon-del]{grid-area:1/2/3/3}
+.cbtn{width:44px;height:100%;padding:0;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:var(--ink)}
+.cbtn svg{width:20px;height:20px}
+.cbtn:disabled{opacity:.28}
+.clip.moved{animation:moved .9s ease-out}
+@keyframes moved{from{background:rgba(207,232,255,.26)}to{background:var(--s2)}}
+.monacts{justify-content:flex-start;margin-top:12px}
+.small.quiet{margin-left:auto;border-color:transparent;color:var(--mute)}
+
+@media(prefers-reduced-motion:reduce){.stage.flash::after,.job.run::after,.clip.moved{animation:none}.toast,.stage,.strip span{transition:none}}
 </style>
 </head>
 <body>
@@ -287,9 +315,22 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="act"><div class="bar"><div class="est" id="swp-est"></div><button class="go" data-act="go" data-kind="swp">Scambia volto</button></div></div>
 </section>
 
+<section class="view" id="v-mon">
+  <h1>Montaggio</h1>
+  <p class="lead">Metti in fila i tuoi video e uniscili in uno solo.</p>
+  <div class="keycard" data-keycard hidden></div>
+  <div class="stagehead" id="mon-head" hidden><span class="flabel">Le clip, in ordine</span><span class="hint" id="mon-count" style="margin:0"></span></div>
+  <div class="stage empty" id="mon-stage"></div>
+  <p class="hint" id="mon-hint" hidden>Il video finale prende il formato della prima clip.</p>
+  <div class="jobs" id="mon-jobs"></div>
+  <div id="mon-results"></div>
+  <div class="act"><div class="bar"><div class="est"><span>Costo</span><b>quasi zero</b></div><button class="go" data-act="mon-go">Unisci video</button></div></div>
+</section>
+
 <section class="view" id="v-gal">
   <h1>Galleria</h1>
   <p class="lead">I video e le foto creati da questo browser. I file restano su fal.ai: salva sul telefono quelli che vuoi tenere.</p>
+  <div class="galbar"><button class="small" id="gal-mon" data-act="tab" data-v="mon">Crea un montaggio</button></div>
   <div class="jobs" id="gal-jobs"></div>
   <div class="empty-g" id="gal-empty"><p>Ancora niente qui.</p><button class="small primary" data-act="tab" data-v="i2v">Anima una foto</button></div>
   <div class="grid" id="gal-grid"></div>
@@ -330,8 +371,10 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
 
 <dialog id="dlg-pick" aria-labelledby="pick-h"><div class="sheet">
   <div class="sheet-h"><h2 id="pick-h">Scegli un video</h2><button class="iconbtn" data-act="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="hint" id="pick-sub" hidden style="margin:-6px 0 14px">Toccali nell’ordine in cui vuoi vederli.</p>
   <div class="grid" id="pick-grid"></div>
   <p class="hint" id="pick-empty" hidden>La galleria è vuota: crea prima un video oppure caricane uno dal telefono.</p>
+  <div class="pickfoot" id="pick-foot" hidden><button class="go" data-act="pick-add" disabled>Scegli almeno un video</button></div>
 </div></dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -360,6 +403,9 @@ const I={
   link:sv('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1-1"/>'),
   trash:sv('<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/>'),
   redo:sv('<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>'),
+  up:sv('<path d="m6 15 6-6 6 6"/>'),
+  down:sv('<path d="m6 9 6 6 6-6"/>'),
+  mon:sv('<rect x="2.5" y="7" width="5.5" height="10" rx="1.5"/><rect x="9.25" y="7" width="5.5" height="10" rx="1.5"/><rect x="16" y="7" width="5.5" height="10" rx="1.5"/>'),
   slide:sv('<rect x="6" y="14" width="52" height="36" rx="5"/><rect x="14" y="20.5" width="36" height="23" rx="2.5" opacity=".55"/><path d="m16 41 9-8 6 5 6-6 11 9"/><circle cx="26" cy="27.5" r="2.6"/>','0 0 64 64',2.2),
 };
 
@@ -473,7 +519,12 @@ const swpModel=()=>(F.swp.target==='video'?SWP_V:SWP_I)[S.swp.face2?1:0];
 const CHAIN=I2V.map(m=>({...m,id:'c-'+m.id,chain:m,opt:{...m.opt,end:false},blurb:m.blurb.replace(/ Accetta un fotogramma finale\./,'')}));
 const STEP={frame:'estraggo l’ultimo fotogramma',clip:'creo il seguito',merge:'unisco i video'};
 const AR={auto:'Auto',adaptive:'Auto','16:9':'16:9 orizzontale','9:16':'9:16 verticale','1:1':'1:1 quadrato'};
-const KIND={i2v:'Da immagine',r2v:'Da riferimenti',ext:'Estensione',swp:'Scambio volto'};
+// Montaggio: unisce le clip nell'ordine scelto (fal: $0 per secondo di calcolo).
+const MON={id:'concat',name:'Montaggio',ep:'fal-ai/ffmpeg-api/merge-videos',opt:{},price:()=>0,
+  build:o=>({video_urls:o.clips,resolution_aspect_ratio_video_index:0})};
+const MAXC=20;
+const KIND={i2v:'Da immagine',r2v:'Da riferimenti',ext:'Estensione',swp:'Scambio volto',mon:'Montaggio'};
+const kindOf=h=>h.kind==='mon'&&h.o?.clips?.length?h.o.clips.length+' clip unite':KIND[h.kind]||'';
 
 /* ---------- Stato ---------- */
 // Two ways to run: "direct" (a single file: the fal key stays in this browser and goes only to fal.ai)
@@ -491,7 +542,12 @@ for(const j of jobs){delete j.busy;if(typeof j.thumb==='string'&&!isHttps(j.thum
 const F=store.get('forms',{})||{};
 for(const k of ['i2v','r2v','ext','swp'])F[k]={prompt:'',vals:{},...(F[k]||{})};
 F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;F.swp.target??='image';F.swp.what??='face';F.swp.g1??='male';F.swp.g2??='female';
-const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,face2:null,img:null,video:null,people:[]}};
+const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,face2:null,img:null,video:null,people:[]},mon:{clips:[]}};
+// Le clip del montaggio già su fal.ai restano salvate tra una visita e l'altra; quelle solo sul telefono no.
+F.mon={...(F.mon||{})};
+S.mon.clips=(Array.isArray(F.mon.clips)?F.mon.clips:[]).filter(c=>c&&isHttps(c.url)).slice(0,MAXC)
+  .map(c=>({k:uid(),url:c.url,preview:c.url,name:String(c.name||'Video'),sub:String(c.sub||''),dur:+c.dur>0?+c.dur:null,fromId:c.fromId||null}));
+function saveMon(){F.mon.clips=S.mon.clips.filter(c=>isHttps(c.url)).map(c=>({url:c.url,name:c.name,sub:c.sub||'',dur:c.dur||null,fromId:c.fromId||null}));saveForms()}
 const saveJobs=()=>store.set('jobs',jobs.map(({busy,...j})=>j));
 const saveHist=()=>store.set('hist',hist);
 let fT;const saveForms=()=>{clearTimeout(fT);fT=setTimeout(()=>store.set('forms',F),250)};
@@ -499,7 +555,7 @@ let fT;const saveForms=()=>{clearTimeout(fT);fT=setTimeout(()=>store.set('forms'
 const LISTS={i2v:I2V,r2v:R2V};
 const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?(F.swp.what==='person'?[RECAST]:[swpModel()]):LISTS[k];
 function curModel(k){const l=curList(k),id=k==='ext'&&F.ext.mode==='chain'?F.ext.chain:F[k].model;return l.find(m=>m.id===id)||l[0]}
-const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V,RECAST]:LISTS[k]||[]).find(m=>m.id===id);
+const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V,RECAST]:k==='mon'?[MON]:LISTS[k]||[]).find(m=>m.id===id);
 function vals(k,m){
   const o=m.opt;let v=F[k].vals[m.id];
   if(!v)v=F[k].vals[m.id]={dur:o.dur?.def,res:o.res?.def,ar:o.ar?.def,audio:o.audio?.def,mode:o.mode?.def,realism:o.realism?.def,neg:'',seed:''};
@@ -663,10 +719,11 @@ function probe(url){
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3400)}
 function need(m,sel){toast(m);const el=$(sel);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});if(el.tagName==='TEXTAREA')setTimeout(()=>el.focus({preventScroll:true}),350)}
 function flash(k){const st=$('#'+k+'-stage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');clearTimeout(st._f);st._f=setTimeout(()=>st.classList.remove('flash'),1400)}
-const H={'#immagine':'i2v','#riferimenti':'r2v','#estendi':'ext','#volti':'swp','#galleria':'gal'};
+const H={'#immagine':'i2v','#riferimenti':'r2v','#estendi':'ext','#volti':'swp','#galleria':'gal','#montaggio':'mon'};
 function show(v){
   for(const s of $$('.view'))s.classList.toggle('on',s.id==='v-'+v);
-  for(const b of $$('.tabs button'))b.setAttribute('aria-current',b.dataset.v===v?'page':'false');
+  const tab=v==='mon'?'gal':v;
+  for(const b of $$('.tabs button'))b.setAttribute('aria-current',b.dataset.v===tab?'page':'false');
   const hash=Object.keys(H).find(k=>H[k]===v);if(hash&&location.hash!==hash){try{history.replaceState(null,'',hash)}catch(e){}}
   window.scrollTo(0,0);
 }
@@ -784,6 +841,105 @@ function renderMode(){
   for(const b of $$('#v-ext .seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===F.ext.mode));
   $('#ext-modehint').textContent=F.ext.mode==='chain'?'Prende l’ultimo fotogramma, lo anima con il modello scelto e unisce i due video. Funziona con qualsiasi video.':'Il modello continua direttamente il video. Ogni modello ha i suoi limiti sul video di partenza.';
 }
+
+/* ---------- Montaggio ---------- */
+const histClip=h=>({url:h.url,preview:h.url,name:(h.prompt||'').trim().slice(0,80)||h.model,sub:h.prompt?h.model:kindOf(h),dur:h.dur||null,fromId:h.id});
+function addMon(list){
+  const room=MAXC-S.mon.clips.length;
+  if(room<=0){toast(`Al massimo ${MAXC} clip in un montaggio.`);return 0}
+  if(list.length>room)toast(`Aggiunte ${room} clip: al massimo ${MAXC} in un montaggio.`);
+  const add=list.slice(0,room).map(c=>({...c,k:uid()}));
+  S.mon.clips.push(...add);saveMon();renderMon();return add.length;
+}
+const clipHTML=()=>`<span class="cth"><video muted playsinline preload="metadata"></video><span class="num"></span></span><span class="cinfo"></span><span class="cacts"><button class="cbtn" data-act="mon-up">${I.up}</button><button class="cbtn" data-act="mon-down">${I.down}</button><button class="cbtn" data-act="mon-del">${I.x}</button></span>`;
+function renderMon(){
+  const cs=S.mon.clips,n=cs.length,st=$('#mon-stage');
+  st.classList.toggle('empty',!n);st.classList.toggle('lit',n>0);
+  $('#mon-head').hidden=!n;$('#mon-hint').hidden=n<2;
+  const durs=cs.map(c=>c.dur).filter(Boolean),tot=durs.reduce((a,b)=>a+b,0),avg=durs.length?tot/durs.length:5;
+  $('#mon-count').textContent=n?n+' clip'+(durs.length===n?', '+clock(tot):''):'';
+  $('#gal-mon').innerHTML=I.mon+(n?`Continua il montaggio (${n} clip)`:'Crea un montaggio');
+  if(!n){st.innerHTML=`<div class="pick">${I.mon}<strong>Aggiungi i video da unire</strong><span>Dalla galleria o dal telefono, almeno due.</span><div class="srcbtns"><button class="small" data-act="src-gal" data-k="mon">Dalla galleria</button><button class="small" data-act="mon-file">Dal telefono</button></div></div>`;return}
+  let box=$('.mon',st);
+  if(!box){st.innerHTML='<div class="mon"><div class="strip" aria-hidden="true"></div><ol class="clips"></ol><div class="srcbtns monacts"></div></div>';box=$('.mon',st)}
+  const strip=$('.strip',box);strip.classList.toggle('dense',n>8);
+  strip.innerHTML=cs.map((c,i)=>`<span style="--g:${(c.dur||avg).toFixed(2)}">${i+1}</span>`).join('');
+  // Righe con chiave: spostare una clip sposta la sua riga senza ricaricare le anteprime.
+  const ol=$('.clips',box),old=new Map($$('li',ol).map(li=>[li.dataset.key,li]));
+  cs.forEach((c,i)=>{
+    let li=old.get(c.k);
+    if(li)old.delete(c.k);
+    else{
+      li=document.createElement('li');li.className='clip';li.dataset.key=c.k;li.innerHTML=clipHTML();
+      const v=$('video',li);v.src=c.preview+'#t=0.1';
+      v.addEventListener('loadedmetadata',()=>{
+        if(c.dur||!Number.isFinite(v.duration)||v.duration<=0)return;
+        c.dur=v.duration;const h=c.fromId&&hist.find(x=>x.id===c.fromId);if(h&&!h.dur){h.dur=c.dur;saveHist()}
+        if(S.mon.clips.includes(c)){saveMon();renderMon()}
+      });
+    }
+    $('.num',li).textContent=i+1;
+    $('.cinfo',li).innerHTML=`<b>${esc(c.name||'Video')}</b>${esc([c.sub,c.dur?secs(c.dur).replace(' ','\u00a0'):''].filter(Boolean).join(', '))}`;
+    const[up,dn,del]=$$('.cbtn',li);up.dataset.i=dn.dataset.i=del.dataset.i=i;
+    up.disabled=i===0;dn.disabled=i===n-1;
+    up.setAttribute('aria-label','Sposta prima la clip '+(i+1));dn.setAttribute('aria-label','Sposta dopo la clip '+(i+1));del.setAttribute('aria-label','Togli la clip '+(i+1));
+    if(ol.children[i]!==li)ol.insertBefore(li,ol.children[i]||null);
+  });
+  for(const li of old.values()){const v=$('video',li);v.removeAttribute('src');v.load();li.remove()}
+  const acts=(n<MAXC?`<button class="small" data-act="src-gal" data-k="mon" aria-label="Aggiungi dalla galleria">${I.plus}Galleria</button><button class="small" data-act="mon-file" aria-label="Aggiungi dal telefono">${I.plus}Telefono</button>`:'')+'<button class="small quiet" data-act="mon-clear">Svuota</button>';
+  if(box._acts!==acts){box._acts=acts;$('.monacts',box).innerHTML=acts}
+}
+function moveClip(btn,d){
+  const cs=S.mon.clips,i=+btn.dataset.i,j=i+d;if(j<0||j>=cs.length)return;
+  const had=document.activeElement===btn;
+  [cs[i],cs[j]]=[cs[j],cs[i]];saveMon();renderMon();
+  const li=btn.closest('li');li.classList.remove('moved');void li.offsetWidth;li.classList.add('moved');
+  // La riga spostata perde il focus: lo rimetto sul pulsante, o sull'altra freccia se questa ora è disattivata.
+  if(had)(btn.disabled?$$('.cbtn',li)[d<0?1:0]:btn).focus({preventScroll:true});
+  li.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function delClip(btn){
+  const i=+btn.dataset.i,had=document.activeElement===btn,[c]=S.mon.clips.splice(i,1);
+  if(c&&c.blob)URL.revokeObjectURL(c.preview);
+  saveMon();renderMon();
+  if(had){const n=S.mon.clips.length;($('#mon-stage [data-act=mon-del][data-i="'+Math.min(i,n-1)+'"]')||$('#mon-stage button'))?.focus({preventScroll:true})}
+}
+let pickSel=[];
+function openPicker(k){
+  pickFor=k;pickSel=[];const multi=k==='mon',vids=hist.filter(x=>x.media!=='image'),g=$('#pick-grid');
+  g.innerHTML=vids.map(x=>tileHTML(x,multi?'pick-mon':'pick-src')).join('');
+  $('#pick-h').textContent=multi?'Scegli i video':'Scegli un video';
+  $('#pick-sub').hidden=$('#pick-foot').hidden=!(multi&&vids.length);$('#pick-empty').hidden=vids.length>0;
+  if(multi)markPick();
+  $('#dlg-pick').showModal();lazy(g);
+}
+function markPick(){
+  for(const t of $$('#pick-grid .tile')){
+    const n=pickSel.indexOf(t.dataset.id)+1;let b=$('.num',t);
+    t.classList.toggle('sel',n>0);t.setAttribute('aria-pressed',String(n>0));
+    if(n){if(!b){b=document.createElement('span');b.className='num';t.append(b)}b.textContent=n}else if(b)b.remove();
+  }
+  const k=pickSel.length,btn=$('#pick-foot .go');btn.disabled=!k;btn.textContent=k?`Aggiungi ${k} video`:'Scegli almeno un video';
+}
+async function startMontage(btn){
+  await modeReady;
+  const iss=setupIssue();
+  if(iss){if(iss.btn)openSettings(MODE==='server'?'Inserisci la password dell’app per generare.':'Incolla la tua chiave fal.ai per generare.');else{toast(iss.t+': '+iss.d);window.scrollTo({top:0,behavior:'smooth'})}return}
+  const cs=S.mon.clips.slice();
+  if(cs.length<2)return need(cs.length?'Aggiungi almeno un altro video.':'Aggiungi almeno due video.','#mon-stage');
+  btn.disabled=true;setTimeout(()=>{btn.disabled=false},1500);
+  const o={clips:[],names:cs.map(c=>c.name||''),subs:cs.map(c=>c.sub||''),durs:cs.map(c=>c.dur||null),rawPrompt:''};
+  const j={id:uid(),kind:'mon',modelId:MON.id,modelName:MON.name,o,state:'upload',prog:0,created:Date.now(),ctx:{},si:0,steps:['main'],est:0,thumb:null};
+  jobs.unshift(j);saveJobs();renderJobs();flash('mon');
+  setTimeout(()=>$('#mon-jobs .job')?.scrollIntoView({behavior:'smooth',block:'center'}),900);
+  try{
+    const up=cs.filter(c=>!c.url);let d=0;
+    for(const c of up){await ensureUrl(c,p=>{j.prog=(d+p)/up.length;liveText(j)});d++}
+    o.clips=cs.map(c=>c.url);if(up.length)saveMon();
+    j.ready=true;
+    await runStep(j);
+  }catch(e){fail(j,e)}
+}
 function jobText(j){
   const st=j.steps||['main'],pre=st.length>1?`Passo ${j.si+1} di ${st.length}, ${STEP[st[j.si]]}. `:'';
   switch(j.state){
@@ -802,7 +958,7 @@ function jobCard(j){
 }
 function renderJobs(){
   const block=js=>js.length?`<h2>${js.some(j=>j.state!=='error')?'In lavorazione':'Non riuscito'}</h2>`+js.map(jobCard).join(''):'';
-  for(const k of ['i2v','r2v','ext','swp'])$('#'+k+'-jobs').innerHTML=block(jobs.filter(j=>j.kind===k));
+  for(const k of ['i2v','r2v','ext','swp','mon'])$('#'+k+'-jobs').innerHTML=block(jobs.filter(j=>j.kind===k));
   $('#gal-jobs').innerHTML=block(jobs);
   const n=jobs.filter(j=>j.state!=='error').length,b=$('#badge');b.hidden=!n;b.textContent=n;
 }
@@ -810,18 +966,18 @@ function liveText(j){for(const el of $$('[data-live="'+j.id+'"]'))el.textContent
 function resultCard(h){
   const mg=h.needsMerge||h.mergeMaybe,img=h.media==='image';
   return`<article class="result">${img?`<img src="${esc(h.url)}" alt="">`:`<video src="${esc(vsrc(h.url))}" controls playsinline loop preload="metadata"></video>`}
-  <div class="rmeta"><b>${esc(h.model)}</b>${h.prompt?`<p>${esc(h.prompt)}</p>`:''}${h.warn?`<p class="warn">${esc(h.warn)}</p>`:''}${h.needsMerge?'<p>Il risultato contiene solo la parte nuova: puoi unirla al video di partenza.</p>':h.mergeMaybe?'<p>Se il risultato contiene solo la parte nuova, puoi unirla al video di partenza.</p>':''}</div>
+  <div class="rmeta"><b>${esc(h.model)}</b>${h.prompt?`<p>${esc(h.prompt)}</p>`:h.kind==='mon'?`<p>${esc(kindOf(h))}</p>`:''}${h.warn?`<p class="warn">${esc(h.warn)}</p>`:''}${h.needsMerge?'<p>Il risultato contiene solo la parte nuova: puoi unirla al video di partenza.</p>':h.mergeMaybe?'<p>Se il risultato contiene solo la parte nuova, puoi unirla al video di partenza.</p>':''}</div>
   <div class="racts"><button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button>${img?`<button class="small" data-act="animate" data-id="${esc(h.id)}">${I.film}Anima</button>`:`<button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button>`}${mg?`<button class="small" data-act="merge" data-id="${esc(h.id)}">${I.plus}Unisci</button>`:''}<button class="small" data-act="open" data-id="${esc(h.id)}">Dettagli</button></div></article>`;
 }
 const sig={};
 function renderResults(force){
-  for(const k of ['i2v','r2v','ext','swp']){
+  for(const k of ['i2v','r2v','ext','swp','mon']){
     const last=hist.filter(h=>h.kind===k).slice(0,2),s=last.map(h=>h.id+(h.needsMerge?'m':'')+(h.mergeMaybe?'q':'')).join();
     if(!force&&sig[k]===s)continue;sig[k]=s;
-    $('#'+k+'-results').innerHTML=last.length?`<h2>${k==='swp'?'Ultimi risultati':'Ultimi video'}</h2><div class="results">${last.map(resultCard).join('')}</div>`:'';
+    $('#'+k+'-results').innerHTML=last.length?`<h2>${{swp:'Ultimi risultati',mon:'Ultimi montaggi'}[k]||'Ultimi video'}</h2><div class="results">${last.map(resultCard).join('')}</div>`:'';
   }
 }
-const tileHTML=(h,act)=>`<button class="tile" data-act="${act}" data-id="${esc(h.id)}">${h.media==='image'?`<img src="${esc(h.url)}" alt="" loading="lazy">`:`<video muted playsinline preload="none" data-src="${esc(h.url)}"></video>`}<span class="cap"><b>${esc(h.model)}</b>${esc(KIND[h.kind]||'')}, ${esc(when(h.created))}</span></button>`;
+const tileHTML=(h,act)=>`<button class="tile" data-act="${act}" data-id="${esc(h.id)}">${h.media==='image'?`<img src="${esc(h.url)}" alt="" loading="lazy">`:`<video muted playsinline preload="none" data-src="${esc(h.url)}"></video>`}<span class="cap"><b>${esc(h.model)}</b>${esc(kindOf(h))}, ${esc(when(h.created))}</span></button>`;
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const v=e.target;v.preload='metadata';v.src=vsrc(v.dataset.src);io.unobserve(v)}},{rootMargin:'300px'}):null;
 function lazy(root){for(const v of $$('video[data-src]',root)){if(io)io.observe(v);else{v.preload='metadata';v.src=vsrc(v.dataset.src)}}}
 function renderGallery(){
@@ -970,12 +1126,16 @@ function openView(h){
   const img=h.media==='image',v=$('#view-video'),pic=$('#view-img');v.hidden=img;pic.hidden=!img;
   if(img){v.removeAttribute('src');pic.src=h.url}else{pic.removeAttribute('src');v.src=vsrc(h.url);v.onloadedmetadata=()=>{if(!h.dur&&Number.isFinite(v.duration)){h.dur=v.duration;saveHist();meta()}}}
   $('#view-prompt').textContent=h.prompt||'Senza testo';
-  const meta=()=>{$('#view-meta').textContent=[KIND[h.kind],when(h.created),h.dur?'durata '+secs(h.dur):'',h.est?'costo stimato '+money(h.est):''].filter(Boolean).join(', ')};meta();
-  $('#view-acts').innerHTML=`<button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button>${img?`<button class="small" data-act="animate" data-id="${esc(h.id)}">${I.film}Anima</button>`:`<button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button>`}${h.o&&findModel(h.kind,h.modelId)?`<button class="small" data-act="reuse" data-id="${esc(h.id)}">${I.redo}Riusa</button>`:''}<button class="small" data-act="copy" data-id="${esc(h.id)}">${I.link}Copia link</button><button class="small danger" data-act="del" data-id="${esc(h.id)}">${I.trash}Elimina</button>`;
+  const meta=()=>{$('#view-meta').textContent=[kindOf(h),when(h.created),h.dur?'durata '+secs(h.dur):'',h.est?'costo stimato '+money(h.est):''].filter(Boolean).join(', ')};meta();
+  $('#view-acts').innerHTML=`<button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button>${img?`<button class="small" data-act="animate" data-id="${esc(h.id)}">${I.film}Anima</button>`:`<button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button><button class="small" data-act="to-mon" data-id="${esc(h.id)}">${I.mon}Al montaggio</button>`}${h.o&&findModel(h.kind,h.modelId)?`<button class="small" data-act="reuse" data-id="${esc(h.id)}">${I.redo}Riusa</button>`:''}<button class="small" data-act="copy" data-id="${esc(h.id)}">${I.link}Copia link</button><button class="small danger" data-act="del" data-id="${esc(h.id)}">${I.trash}Elimina</button>`;
   $('#dlg-view').showModal();
 }
 function reuse(h){
   const k=h.kind,m=findModel(k,h.modelId);if(!m||!h.o)return;
+  if(k==='mon'){
+    const o=h.o;S.mon.clips=(o.clips||[]).map((u,i)=>({k:uid(),url:u,preview:u,name:o.names?.[i]||'Clip '+(i+1),sub:o.subs?.[i]||'',dur:o.durs?.[i]||null})).filter(c=>isHttps(c.url)).slice(0,MAXC);
+    saveMon();renderMon();$('#dlg-view').close();show('mon');toast('Clip ricaricate: cambia l’ordine e unisci di nuovo');return;
+  }
   if(k==='swp'&&h.o.what==='person'){
     F.swp.what='person';S.swp.video=h.o.video?{url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null}:null;S.swp.people=(h.o.refs||[]).map(u=>({url:u,preview:u}));
     const v=vals(k,m);for(const key of ['res','realism'])if(h.o[key]!==undefined)v[key]=h.o[key];
@@ -1048,7 +1208,18 @@ document.addEventListener('click',async e=>{
     case'ref-del':S.r2v.refs.splice(+el.dataset.i,1);renderR2V();break;
     case'ref-ins':{const ta=$('#r2v-prompt'),tok='@'+(+el.dataset.i+1),s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s,b=ta.value.slice(0,s),pad=b&&!/\s$/.test(b)?' ':'';
       ta.value=b+pad+tok+' '+ta.value.slice(en);const pos=(b+pad+tok+' ').length;ta.focus();ta.setSelectionRange(pos,pos);F.r2v.prompt=ta.value;saveForms();break}
-    case'src-gal':{pickFor=el.dataset.k||'ext';const vids=hist.filter(x=>x.media!=='image'),g=$('#pick-grid');g.innerHTML=vids.map(x=>tileHTML(x,'pick-src')).join('');$('#pick-empty').hidden=vids.length>0;$('#dlg-pick').showModal();lazy(g);break}
+    case'src-gal':openPicker(el.dataset.k||'ext');break;
+    case'pick-mon':{const id=el.dataset.id,i=pickSel.indexOf(id);if(i>=0)pickSel.splice(i,1);else if(S.mon.clips.length+pickSel.length>=MAXC){toast(`Al massimo ${MAXC} clip in un montaggio.`);break}else pickSel.push(id);markPick();break}
+    case'pick-add':{const add=pickSel.map(id=>hist.find(x=>x.id===id)).filter(Boolean).map(histClip);$('#dlg-pick').close();if(add.length)addMon(add);break}
+    case'mon-file':{const room=MAXC-S.mon.clips.length;if(room<=0){toast(`Al massimo ${MAXC} clip in un montaggio.`);break}const fs=await pickFiles('video/*',true);if(!fs.length)break;
+      if(fs.length>room)toast(`Aggiunte ${room} clip: al massimo ${MAXC} in un montaggio.`);
+      addMon(fs.slice(0,room).map(f=>({blob:f,preview:URL.createObjectURL(f),name:f.name||'Video dal telefono',sub:'Dal telefono',size:f.size})));break}
+    case'mon-up':moveClip(el,-1);break;
+    case'mon-down':moveClip(el,1);break;
+    case'mon-del':delClip(el);break;
+    case'mon-clear':arm(el,'Tocca di nuovo per svuotare',()=>{for(const c of S.mon.clips)if(c.blob)URL.revokeObjectURL(c.preview);S.mon.clips=[];saveMon();renderMon()});break;
+    case'mon-go':startMontage(el);break;
+    case'to-mon':if(h&&addMon([histClip(h)])){$('#dlg-view').close();show('mon')}break;
     case'pick-src':$('#dlg-pick').close();if(h)setExtSource(h,pickFor);break;
     case'src-file':{const k=el.dataset.k||'ext',[f]=await pickFiles('video/*');if(!f)break;setVid(k,{blob:f,preview:URL.createObjectURL(f),name:f.name||'Video dal telefono',size:f.size});break}
     case'src-link':{const k=el.dataset.k||'ext',r=$('#'+k+'-link');r.hidden=!r.hidden;if(!r.hidden)$('#'+k+'-url').focus();break}
@@ -1109,7 +1280,7 @@ setInterval(()=>{for(const j of jobs)if(j.state==='running'||j.state==='queued')
 
 /* ---------- Avvio ---------- */
 for(const k of ['i2v','r2v','ext','swp'])$('#'+k+'-prompt').value=F[k].prompt||'';
-renderI2V();renderR2V();renderExt();renderSwp();renderMode();
+renderI2V();renderR2V();renderExt();renderSwp();renderMode();renderMon();
 for(const k of ['i2v','r2v','ext']){renderModels(k);renderOpts(k)}
 renderJobs();renderResults();renderGallery();refreshKeyUI();
 show(H[location.hash]||'i2v');
