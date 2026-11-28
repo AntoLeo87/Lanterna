@@ -273,7 +273,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="stage empty" id="swp-stage" style="margin-top:14px"></div>
   <div class="linkrow" id="swp-link" hidden><div class="keyrow"><input class="in" id="swp-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/video.mp4" aria-label="Link del video"><button class="small" data-act="link-use" data-k="swp">Usa</button></div></div>
   <p class="hint" id="swp-info"></p>
-  <div class="field"><span class="flabel">Il volto da mettere</span><div id="swp-face"></div><p class="hint">Va meglio una foto frontale e nitida, con un solo viso.</p></div>
+  <div class="field"><span class="flabel">I volti da mettere</span><div id="swp-face"></div><div id="swp-face2" style="margin-top:10px"></div><p class="hint" id="swp-face-hint"></p><p class="warn" id="swp-face-warn" hidden></p></div>
   <div class="field"><span class="flabel" id="swp-ml">Modello</span><div class="models" id="swp-models" role="radiogroup" aria-labelledby="swp-ml"></div></div>
   <div class="jobs" id="swp-jobs"></div>
   <div id="swp-results"></div>
@@ -451,6 +451,13 @@ const SWP_I=[{id:'hm-img',name:'Face Swap foto',ep:'half-moon-ai/ai-face-swap/fa
 const SWP_V=[{id:'hm-vid',name:'Face Swap video',ep:'half-moon-ai/ai-face-swap/faceswapvideo',rate:'prezzo su fal.ai',
   blurb:'Sostituisce il volto in ogni fotogramma e mantiene movimenti ed espressioni.',opt:{},price:()=>NaN,
   build:o=>({source_face_url:o.face,target_video_url:o.target})}];
+SWP_I.push({id:'hm-img2',name:'Face Swap foto, due volti',ep:'half-moon-ai/ai-face-swap/faceswapimagemulti',rate:'prezzo su fal.ai',
+  blurb:'Due volti in una volta: ognuno va sulla persona dello stesso genere.',opt:{},price:()=>NaN,
+  build:o=>({source_face_url_1:o.face,source_gender_1:o.g1,source_face_url_2:o.face2,source_gender_2:o.g2,target_image_url:o.target})});
+SWP_V.push({id:'hm-vid2',name:'Face Swap video, due volti',ep:'half-moon-ai/ai-face-swap/faceswapvideomulti',rate:'prezzo su fal.ai',
+  blurb:'Due volti in una volta: ognuno va sulla persona dello stesso genere.',opt:{},price:()=>NaN,
+  build:o=>({source_face_url_1:o.face,source_gender_1:o.g1,source_face_url_2:o.face2,source_gender_2:o.g2,target_video_url:o.target})});
+const swpModel=()=>(F.swp.target==='video'?SWP_V:SWP_I)[S.swp.face2?1:0];
 const CHAIN=I2V.map(m=>({...m,id:'c-'+m.id,chain:m,opt:{...m.opt,end:false},blurb:m.blurb.replace(/ Accetta un fotogramma finale\./,'')}));
 const STEP={frame:'estraggo l’ultimo fotogramma',clip:'creo il seguito',merge:'unisco i video'};
 const AR={auto:'Auto',adaptive:'Auto','16:9':'16:9 orizzontale','9:16':'9:16 verticale','1:1':'1:1 quadrato'};
@@ -471,14 +478,14 @@ for(const j of jobs){delete j.busy;if(typeof j.thumb==='string'&&!isHttps(j.thum
   else if(j.state==='submit'){j.state='error';j.err=UNCLEAR}}
 const F=store.get('forms',{})||{};
 for(const k of ['i2v','r2v','ext','swp'])F[k]={prompt:'',vals:{},...(F[k]||{})};
-F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;F.swp.target??='image';
-const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,img:null,video:null}};
+F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;F.swp.target??='image';F.swp.g1??='male';F.swp.g2??='female';
+const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,face2:null,img:null,video:null}};
 const saveJobs=()=>store.set('jobs',jobs.map(({busy,...j})=>j));
 const saveHist=()=>store.set('hist',hist);
 let fT;const saveForms=()=>{clearTimeout(fT);fT=setTimeout(()=>store.set('forms',F),250)};
 
 const LISTS={i2v:I2V,r2v:R2V};
-const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?(F.swp.target==='video'?SWP_V:SWP_I):LISTS[k];
+const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?[swpModel()]:LISTS[k];
 function curModel(k){const l=curList(k),id=k==='ext'&&F.ext.mode==='chain'?F.ext.chain:F[k].model;return l.find(m=>m.id===id)||l[0]}
 const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V]:LISTS[k]||[]).find(m=>m.id===id);
 function vals(k,m){
@@ -724,9 +731,14 @@ function renderSwp(){
       :`<div class="pick">${I.film}<strong>Scegli il video</strong><span>Va meglio una clip breve in cui il volto si vede bene.</span><div class="srcbtns"><button class="small" data-act="src-gal" data-k="swp">Dalla galleria</button><button class="small" data-act="src-file" data-k="swp">Dal telefono</button><button class="small" data-act="src-link" data-k="swp">Da link</button></div></div>`;
     $('#swp-info').textContent=s?[s.name||'Video',s.dur?'durata '+secs(s.dur):'',s.size?(s.size/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':''].filter(Boolean).join(', '):'';
   }
-  const f=S.swp.face;
-  $('#swp-face').innerHTML=f?`<div class="endhas"><img src="${esc(f.preview)}" alt=""><span><b>Volto scelto</b><br>Prenderà il posto del viso ${t==='video'?'nel video':'nella foto'}.</span><button class="pill ic" data-act="face-clear" aria-label="Rimuovi il volto">${I.x}</button></div>`
-    :`<button class="endpick" data-act="face-pick">${I.plus}<span><b>Scegli il volto</b><br>Il tuo o di chi è d’accordo.</span></button>`;
+  const f=S.swp.face,f2=S.swp.face2,two=!!f2,where=t==='video'?'nel video':'nella foto';
+  const gender=n=>two?`<div class="chips" role="group" aria-label="Genere del volto ${n}" style="margin-top:8px"><button class="chip" data-act="swp-g" data-n="${n}" data-v="male" aria-pressed="${F.swp['g'+n]==='male'}">Uomo</button><button class="chip" data-act="swp-g" data-n="${n}" data-v="female" aria-pressed="${F.swp['g'+n]==='female'}">Donna</button></div>`:'';
+  $('#swp-face').innerHTML=(f?`<div class="endhas"><img src="${esc(f.preview)}" alt=""><span><b>${two?'Volto 1':'Volto scelto'}</b><br>${two?'Va sulla persona del genere indicato.':'Prenderà il posto del viso '+where+'.'}</span><button class="pill ic" data-act="face-clear" aria-label="Rimuovi il volto">${I.x}</button></div>`
+    :`<button class="endpick" data-act="face-pick">${I.plus}<span><b>Scegli il volto</b><br>Il tuo o di chi è d’accordo.</span></button>`)+(f?gender(1):'');
+  $('#swp-face2').innerHTML=!f?'':f2?`<div class="endhas"><img src="${esc(f2.preview)}" alt=""><span><b>Volto 2</b><br>Va sulla persona del genere indicato.</span><button class="pill ic" data-act="face2-clear" aria-label="Rimuovi il secondo volto">${I.x}</button></div>${gender(2)}`
+    :`<button class="endpick" data-act="face2-pick">${I.plus}<span><b>Aggiungi un secondo volto</b> (facoltativo)<br>Per due persone ${where}.</span></button>`;
+  $('#swp-face-hint').textContent=two?`Ogni volto va sulla persona dello stesso genere ${where}. Vanno meglio foto frontali e nitide, con un solo viso.`:'Va meglio una foto frontale e nitida, con un solo viso.';
+  const w=$('#swp-face-warn');w.hidden=!(two&&F.swp.g1===F.swp.g2);w.textContent='Con due volti dello stesso genere il modello non sa chi è chi: potrebbe scambiarli tra loro.';
   renderModels('swp');renderEst('swp');
 }
 function setVid(k,s){
@@ -885,7 +897,7 @@ async function go(k,btn){
   try{
     if(k==='i2v'){const two=!!S.i2v.end;o.image=await ensureUrl(S.i2v.image,p=>prog(two?p/2:p));if(two)o.end=await ensureUrl(S.i2v.end,p=>prog(.5+p/2));j.thumb=o.image}
     if(k==='r2v'){const n=S.r2v.refs.length;let d=0;o.refs=await Promise.all(S.r2v.refs.map(r=>ensureUrl(r).then(u=>{prog(++d/n);return u})));j.thumb=o.refs[0]}
-    if(k==='swp'){const vid=F.swp.target==='video',t=vid?S.swp.video:S.swp.img;o.media=vid?'video':'image';o.face=await ensureUrl(S.swp.face,p=>prog(p/2));o.target=await ensureUrl(t,p=>prog(.5+p/2));j.thumb=o.face;if(vid)o.srcDur=t.dur||null}
+    if(k==='swp'){const vid=F.swp.target==='video',t=vid?S.swp.video:S.swp.img;o.media=vid?'video':'image';const n=S.swp.face2?3:2;o.face=await ensureUrl(S.swp.face,p=>prog(p/n));if(S.swp.face2){o.face2=await ensureUrl(S.swp.face2,p=>prog((1+p)/n));o.g1=F.swp.g1;o.g2=F.swp.g2}o.target=await ensureUrl(t,p=>prog((n-1+p)/n));j.thumb=o.face;if(vid)o.srcDur=t.dur||null}
     if(k==='ext'){const s=S.ext.src;o.video=await ensureUrl(s,prog);o.srcDur=s.dur||null;o.parent=s.fromId||null;if(m.opt.mode)o.mode=v.mode}
     j.ready=true;
     await runStep(j);
@@ -936,7 +948,7 @@ function openView(h){
 function reuse(h){
   const k=h.kind,m=findModel(k,h.modelId);if(!m||!h.o)return;
   if(k==='swp'){
-    const vid=h.o.media==='video';F.swp.target=vid?'video':'image';S.swp.face=h.o.face?{url:h.o.face,preview:h.o.face}:null;
+    const vid=h.o.media==='video';F.swp.target=vid?'video':'image';S.swp.face=h.o.face?{url:h.o.face,preview:h.o.face}:null;S.swp.face2=h.o.face2?{url:h.o.face2,preview:h.o.face2}:null;if(h.o.g1)F.swp.g1=h.o.g1;if(h.o.g2)F.swp.g2=h.o.g2;
     if(vid)S.swp.video=h.o.target?{url:h.o.target,preview:h.o.target,name:'Video di partenza',dur:h.o.srcDur||null}:null;else S.swp.img=h.o.target?{url:h.o.target,preview:h.o.target}:null;
     saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
   }
@@ -1014,7 +1026,10 @@ document.addEventListener('click',async e=>{
     case'swp-img-clear':S.swp.img=null;renderSwp();break;
     case'swp-vid-clear':S.swp.video=null;renderSwp();break;
     case'face-pick':{const[f]=await pickFiles('image/*');if(!f)break;S.swp.face=await imageSlot(f);renderSwp();break}
-    case'face-clear':S.swp.face=null;renderSwp();break;
+    case'face-clear':S.swp.face=S.swp.face2;S.swp.face2=null;if(S.swp.face)[F.swp.g1,F.swp.g2]=[F.swp.g2,F.swp.g1];saveForms();renderSwp();break;
+    case'face2-pick':{const[f]=await pickFiles('image/*');if(!f)break;S.swp.face2=await imageSlot(f);renderSwp();break}
+    case'face2-clear':S.swp.face2=null;renderSwp();break;
+    case'swp-g':F.swp['g'+el.dataset.n]=el.dataset.v;saveForms();renderSwp();break;
     case'animate':if(h){S.i2v.image={url:h.url,preview:h.url};S.i2v.end=null;renderI2V();if($('#dlg-view').open)$('#dlg-view').close();show('i2v');toast('Foto pronta: descrivi il movimento e genera')}break;
     case'job-cancel':if(J){try{await falCancel(J.req);jobs=jobs.filter(x=>x!==J);saveJobs();renderJobs();toast('Richiesta annullata')}catch(err){toast('Non annullabile: il modello ha già iniziato.')}}break;
     case'job-retry':if(J){J.miss=0;runStep(J).catch(err=>fail(J,err))}break;
