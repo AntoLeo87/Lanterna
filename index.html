@@ -169,7 +169,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--lume)}
 
 .results{display:grid;gap:14px;margin-top:12px}
 .result{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--s1)}
-.result video{display:block;width:100%;max-height:72vh;background:#0e0508}
+.result video,.result>img{display:block;width:100%;max-height:72vh;background:#0e0508;object-fit:contain}
 .rmeta{padding:12px 14px 2px}
 .rmeta b{font-weight:600}
 .rmeta p{margin:4px 0 0;color:var(--mute);font-size:14.5px;overflow-wrap:anywhere}
@@ -179,14 +179,14 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--lume)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--s1);text-align:left;color:var(--ink)}
-.tile video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#0e0508;pointer-events:none}
+.tile video,.tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#0e0508;pointer-events:none}
 .cap{display:block;padding:8px 10px 10px;font-size:13px;color:var(--mute);line-height:1.35}
 .cap b{display:block;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty-g{padding:30px 20px;border-radius:20px;border:1.5px dashed var(--line2);text-align:center;color:var(--mute)}
 .empty-g p{margin:0 0 14px}
 #gal-grid{margin-top:16px}
 
-.tabs{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(var(--pr),calc(50% - 310px)) calc(6px + var(--sb)) max(var(--pl),calc(50% - 310px));background:rgba(24,9,13,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.tabs{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(var(--pr),calc(50% - 310px)) calc(6px + var(--sb)) max(var(--pl),calc(50% - 310px));background:rgba(24,9,13,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
 .tabs button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:54px;border:0;background:none;color:var(--dim);font-size:13px;font-weight:600;padding:0}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-current=page]{color:var(--lume)}
@@ -197,7 +197,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
 .sheet{padding:18px var(--pr) calc(22px + var(--sb)) var(--pl)}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .sheet-h h2{margin:0}
-.sheet video{display:block;width:100%;max-height:56vh;border-radius:16px;background:#0e0508}
+.sheet video,.sheet #view-img{display:block;width:100%;max-height:56vh;border-radius:16px;background:#0e0508;object-fit:contain}
 .keyrow{display:flex;gap:8px;align-items:center}
 .keyrow .in{flex:1}
 .sep{border:0;border-top:1px solid var(--line);margin:22px 0}
@@ -264,11 +264,27 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="act"><div class="bar"><div class="est" id="ext-est"></div><button class="go" data-act="go" data-kind="ext">Estendi video</button></div></div>
 </section>
 
+<section class="view" id="v-swp">
+  <h1>Scambia volti</h1>
+  <p class="lead">Metti il tuo volto, o quello di chi è d’accordo, in una foto o in un video.</p>
+  <div class="keycard" data-keycard hidden></div>
+  <span class="flabel" id="swp-tm">Dove cambiare il volto</span>
+  <div class="seg" role="group" aria-labelledby="swp-tm"><button data-act="swp-target" data-v="image" aria-pressed="true">In una foto</button><button data-act="swp-target" data-v="video" aria-pressed="false">In un video</button></div>
+  <div class="stage empty" id="swp-stage" style="margin-top:14px"></div>
+  <div class="linkrow" id="swp-link" hidden><div class="keyrow"><input class="in" id="swp-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/video.mp4" aria-label="Link del video"><button class="small" data-act="link-use" data-k="swp">Usa</button></div></div>
+  <p class="hint" id="swp-info"></p>
+  <div class="field"><span class="flabel">Il volto da mettere</span><div id="swp-face"></div><p class="hint">Va meglio una foto frontale e nitida, con un solo viso.</p></div>
+  <div class="field"><span class="flabel" id="swp-ml">Modello</span><div class="models" id="swp-models" role="radiogroup" aria-labelledby="swp-ml"></div></div>
+  <div class="jobs" id="swp-jobs"></div>
+  <div id="swp-results"></div>
+  <div class="act"><div class="bar"><div class="est" id="swp-est"></div><button class="go" data-act="go" data-kind="swp">Scambia volto</button></div></div>
+</section>
+
 <section class="view" id="v-gal">
   <h1>Galleria</h1>
-  <p class="lead">I video creati da questo browser. I file restano su fal.ai: salva sul telefono quelli che vuoi tenere.</p>
+  <p class="lead">I video e le foto creati da questo browser. I file restano su fal.ai: salva sul telefono quelli che vuoi tenere.</p>
   <div class="jobs" id="gal-jobs"></div>
-  <div class="empty-g" id="gal-empty"><p>Ancora nessun video.</p><button class="small primary" data-act="tab" data-v="i2v">Anima una foto</button></div>
+  <div class="empty-g" id="gal-empty"><p>Ancora niente qui.</p><button class="small primary" data-act="tab" data-v="i2v">Anima una foto</button></div>
   <div class="grid" id="gal-grid"></div>
 </section>
 </main>
@@ -277,6 +293,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <button data-act="tab" data-v="i2v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5 3.5 3 3-2.5L21 18"/></svg><span>Immagine</span></button>
   <button data-act="tab" data-v="r2v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="12.5" height="14" rx="2.5"/><path d="M8.5 3.5H18a2.5 2.5 0 0 1 2.5 2.5v10"/><circle cx="8.7" cy="11.6" r="2.1"/><path d="M5.2 17.5c.8-1.8 2-2.7 3.5-2.7s2.7.9 3.5 2.7"/></svg><span>Riferimenti</span></button>
   <button data-act="tab" data-v="ext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="11" height="12" rx="2"/><path d="M6.2 6v12M9.8 6v12" opacity=".45"/><path d="M16.5 12h5M19 9.5v5"/></svg><span>Estendi</span></button>
+  <button data-act="tab" data-v="swp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.2"/><path d="M7.2 11.7c.6.8 1.4 1.2 2.3 1.2s1.7-.4 2.3-1.2"/><circle cx="7.6" cy="8.4" r=".5" fill="currentColor"/><circle cx="11.4" cy="8.4" r=".5" fill="currentColor"/><path d="M14.5 19h6.5m-2.5-2.5L21 19l-2.5 2.5"/></svg><span>Volti</span></button>
   <button data-act="tab" data-v="gal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Galleria</span><span class="badge" id="badge" hidden></span></button>
 </nav>
 
@@ -298,7 +315,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
 
 <dialog id="dlg-view" aria-labelledby="view-h"><div class="sheet">
   <div class="sheet-h"><h2 id="view-h">Video</h2><button class="iconbtn" data-act="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <video id="view-video" controls playsinline loop preload="metadata"></video>
+  <video id="view-video" controls playsinline loop preload="metadata"></video><img id="view-img" alt="" hidden>
   <p class="vprompt" id="view-prompt"></p>
   <p class="hint" id="view-meta"></p>
   <div class="racts" id="view-acts" style="padding:12px 0 0"></div>
@@ -428,10 +445,16 @@ const EXT=[
   price:o=>(o.audio?0.15:0.10)*7,
   build:o=>({prompt:o.prompt,video_url:o.video,generate_audio:o.audio})},
 ];
+const SWP_I=[{id:'hm-img',name:'Face Swap foto',ep:'half-moon-ai/ai-face-swap/faceswapimage',rate:'prezzo su fal.ai',
+  blurb:'Sostituisce il viso nella foto e mantiene luce ed espressione.',opt:{},price:()=>NaN,
+  build:o=>({source_face_url:o.face,target_image_url:o.target})}];
+const SWP_V=[{id:'hm-vid',name:'Face Swap video',ep:'half-moon-ai/ai-face-swap/faceswapvideo',rate:'prezzo su fal.ai',
+  blurb:'Sostituisce il volto in ogni fotogramma e mantiene movimenti ed espressioni.',opt:{},price:()=>NaN,
+  build:o=>({source_face_url:o.face,target_video_url:o.target})}];
 const CHAIN=I2V.map(m=>({...m,id:'c-'+m.id,chain:m,opt:{...m.opt,end:false},blurb:m.blurb.replace(/ Accetta un fotogramma finale\./,'')}));
 const STEP={frame:'estraggo l’ultimo fotogramma',clip:'creo il seguito',merge:'unisco i video'};
 const AR={auto:'Auto',adaptive:'Auto','16:9':'16:9 orizzontale','9:16':'9:16 verticale','1:1':'1:1 quadrato'};
-const KIND={i2v:'Da immagine',r2v:'Da riferimenti',ext:'Estensione'};
+const KIND={i2v:'Da immagine',r2v:'Da riferimenti',ext:'Estensione',swp:'Scambio volto'};
 
 /* ---------- Stato ---------- */
 // Two ways to run: "direct" (a single file: the fal key stays in this browser and goes only to fal.ai)
@@ -447,17 +470,17 @@ for(const j of jobs){delete j.busy;if(typeof j.thumb==='string'&&!isHttps(j.thum
   if(j.state==='upload'){j.state='error';j.ready=false;j.err='Caricamento interrotto: genera di nuovo.'}
   else if(j.state==='submit'){j.state='error';j.err=UNCLEAR}}
 const F=store.get('forms',{})||{};
-for(const k of ['i2v','r2v','ext'])F[k]={prompt:'',vals:{},...(F[k]||{})};
-F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;
-const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null}};
+for(const k of ['i2v','r2v','ext','swp'])F[k]={prompt:'',vals:{},...(F[k]||{})};
+F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;F.swp.target??='image';
+const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,img:null,video:null}};
 const saveJobs=()=>store.set('jobs',jobs.map(({busy,...j})=>j));
 const saveHist=()=>store.set('hist',hist);
 let fT;const saveForms=()=>{clearTimeout(fT);fT=setTimeout(()=>store.set('forms',F),250)};
 
 const LISTS={i2v:I2V,r2v:R2V};
-const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):LISTS[k];
+const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?(F.swp.target==='video'?SWP_V:SWP_I):LISTS[k];
 function curModel(k){const l=curList(k),id=k==='ext'&&F.ext.mode==='chain'?F.ext.chain:F[k].model;return l.find(m=>m.id===id)||l[0]}
-const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:LISTS[k]||[]).find(m=>m.id===id);
+const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V]:LISTS[k]||[]).find(m=>m.id===id);
 function vals(k,m){
   const o=m.opt;let v=F[k].vals[m.id];
   if(!v)v=F[k].vals[m.id]={dur:o.dur?.def,res:o.res?.def,ar:o.ar?.def,audio:o.audio?.def,mode:o.mode?.def,neg:'',seed:''};
@@ -620,7 +643,7 @@ function probe(url){
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3400)}
 function need(m,sel){toast(m);const el=$(sel);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});if(el.tagName==='TEXTAREA')setTimeout(()=>el.focus({preventScroll:true}),350)}
 function flash(k){const st=$('#'+k+'-stage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');clearTimeout(st._f);st._f=setTimeout(()=>st.classList.remove('flash'),1400)}
-const H={'#immagine':'i2v','#riferimenti':'r2v','#estendi':'ext','#galleria':'gal'};
+const H={'#immagine':'i2v','#riferimenti':'r2v','#estendi':'ext','#volti':'swp','#galleria':'gal'};
 function show(v){
   for(const s of $$('.view'))s.classList.toggle('on',s.id==='v-'+v);
   for(const b of $$('.tabs button'))b.setAttribute('aria-current',b.dataset.v===v?'page':'false');
@@ -654,11 +677,11 @@ function optsHTML(k){
   }
   return h||'<p class="hint" style="margin:0">Nessuna opzione da scegliere per questo modello.</p>';
 }
-function renderOpts(k){$('#'+k+'-opts').innerHTML=optsHTML(k);renderEst(k)}
+function renderOpts(k){const box=$('#'+k+'-opts');if(box)box.innerHTML=optsHTML(k);renderEst(k)}
 function renderEst(k){
   const m=curModel(k),v=vals(k,m);
   const p=m.price({...v,dur:+v.dur||0,n:Math.max(1,S.r2v.refs.length),end:!!S.i2v.end,srcDur:S.ext.src?.dur||0});
-  $('#'+k+'-est').innerHTML=`<span>Costo stimato</span><b>${money(p)}</b>`;
+  $('#'+k+'-est').innerHTML=Number.isFinite(p)?`<span>Costo stimato</span><b>${money(p)}</b>`:'<span>Costo</span><b>vedi fal.ai</b>';
 }
 function renderI2V(){
   const s=S.i2v.image,st=$('#i2v-stage');
@@ -686,6 +709,29 @@ function renderExt(){
     :`<div class="pick">${I.film}<strong>Scegli il video da estendere</strong><span>Dalla galleria, dal telefono o da un link.</span><div class="srcbtns"><button class="small" data-act="src-gal">Dalla galleria</button><button class="small" data-act="src-file">Dal telefono</button><button class="small" data-act="src-link">Da link</button></div></div>`;
   $('#ext-info').textContent=s?[s.name||'Video',s.dur?'durata '+secs(s.dur):'',s.size?(s.size/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':''].filter(Boolean).join(', '):'';
   renderExtWarn();renderEst('ext');
+}
+function renderSwp(){
+  const t=F.swp.target,st=$('#swp-stage');
+  for(const b of $$('#v-swp .seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===t));
+  if(t==='image'){
+    const s=S.swp.img;st.classList.toggle('empty',!s);st.classList.toggle('lit',!!s);
+    st.innerHTML=s?`<img src="${esc(s.preview)}" alt="Foto in cui cambiare il volto"><div class="stage-acts"><button class="pill" data-act="swp-img">Cambia</button><button class="pill ic" data-act="swp-img-clear" aria-label="Rimuovi la foto">${I.x}</button></div>`
+      :`<button class="pick" data-act="swp-img">${I.slide}<strong>Scegli la foto</strong><span>Quella in cui vuoi cambiare il volto.</span></button>`;
+    $('#swp-link').hidden=true;$('#swp-info').textContent='';
+  }else{
+    const s=S.swp.video;st.classList.toggle('empty',!s);st.classList.toggle('lit',!!s);
+    st.innerHTML=s?`<video src="${esc(vsrc(s.preview))}" controls playsinline muted preload="metadata"></video><div class="stage-acts"><button class="pill ic" data-act="swp-vid-clear" aria-label="Rimuovi il video">${I.x}</button></div>`
+      :`<div class="pick">${I.film}<strong>Scegli il video</strong><span>Va meglio una clip breve in cui il volto si vede bene.</span><div class="srcbtns"><button class="small" data-act="src-gal" data-k="swp">Dalla galleria</button><button class="small" data-act="src-file" data-k="swp">Dal telefono</button><button class="small" data-act="src-link" data-k="swp">Da link</button></div></div>`;
+    $('#swp-info').textContent=s?[s.name||'Video',s.dur?'durata '+secs(s.dur):'',s.size?(s.size/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':''].filter(Boolean).join(', '):'';
+  }
+  const f=S.swp.face;
+  $('#swp-face').innerHTML=f?`<div class="endhas"><img src="${esc(f.preview)}" alt=""><span><b>Volto scelto</b><br>Prenderà il posto del viso ${t==='video'?'nel video':'nella foto'}.</span><button class="pill ic" data-act="face-clear" aria-label="Rimuovi il volto">${I.x}</button></div>`
+    :`<button class="endpick" data-act="face-pick">${I.plus}<span><b>Scegli il volto</b><br>Il tuo o di chi è d’accordo.</span></button>`;
+  renderModels('swp');renderEst('swp');
+}
+function setVid(k,s){
+  if(k==='swp'){S.swp.video=s;renderSwp()}else{S.ext.src=s;renderExt()}
+  if(!s.dur)probe(s.preview).then(d=>{const cur=k==='swp'?S.swp.video:S.ext.src;if(d&&cur===s){s.dur=d;if(s.h){s.h.dur=d;saveHist()}k==='swp'?renderSwp():renderExt()}});
 }
 function renderExtWarn(){
   const s=S.ext.src,m=curModel('ext'),w=$('#ext-warn');let t='';
@@ -717,26 +763,26 @@ function jobCard(j){
 }
 function renderJobs(){
   const block=js=>js.length?`<h2>${js.some(j=>j.state!=='error')?'In lavorazione':'Non riuscito'}</h2>`+js.map(jobCard).join(''):'';
-  for(const k of ['i2v','r2v','ext'])$('#'+k+'-jobs').innerHTML=block(jobs.filter(j=>j.kind===k));
+  for(const k of ['i2v','r2v','ext','swp'])$('#'+k+'-jobs').innerHTML=block(jobs.filter(j=>j.kind===k));
   $('#gal-jobs').innerHTML=block(jobs);
   const n=jobs.filter(j=>j.state!=='error').length,b=$('#badge');b.hidden=!n;b.textContent=n;
 }
 function liveText(j){for(const el of $$('[data-live="'+j.id+'"]'))el.textContent=jobText(j)}
 function resultCard(h){
-  const mg=h.needsMerge||h.mergeMaybe;
-  return`<article class="result"><video src="${esc(vsrc(h.url))}" controls playsinline loop preload="metadata"></video>
+  const mg=h.needsMerge||h.mergeMaybe,img=h.media==='image';
+  return`<article class="result">${img?`<img src="${esc(h.url)}" alt="">`:`<video src="${esc(vsrc(h.url))}" controls playsinline loop preload="metadata"></video>`}
   <div class="rmeta"><b>${esc(h.model)}</b>${h.prompt?`<p>${esc(h.prompt)}</p>`:''}${h.warn?`<p class="warn">${esc(h.warn)}</p>`:''}${h.needsMerge?'<p>Il risultato contiene solo la parte nuova: puoi unirla al video di partenza.</p>':h.mergeMaybe?'<p>Se il risultato contiene solo la parte nuova, puoi unirla al video di partenza.</p>':''}</div>
-  <div class="racts"><button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button><button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button>${mg?`<button class="small" data-act="merge" data-id="${esc(h.id)}">${I.plus}Unisci</button>`:''}<button class="small" data-act="open" data-id="${esc(h.id)}">Dettagli</button></div></article>`;
+  <div class="racts"><button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button>${img?`<button class="small" data-act="animate" data-id="${esc(h.id)}">${I.film}Anima</button>`:`<button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button>`}${mg?`<button class="small" data-act="merge" data-id="${esc(h.id)}">${I.plus}Unisci</button>`:''}<button class="small" data-act="open" data-id="${esc(h.id)}">Dettagli</button></div></article>`;
 }
 const sig={};
 function renderResults(force){
-  for(const k of ['i2v','r2v','ext']){
+  for(const k of ['i2v','r2v','ext','swp']){
     const last=hist.filter(h=>h.kind===k).slice(0,2),s=last.map(h=>h.id+(h.needsMerge?'m':'')+(h.mergeMaybe?'q':'')).join();
     if(!force&&sig[k]===s)continue;sig[k]=s;
-    $('#'+k+'-results').innerHTML=last.length?`<h2>Ultimi video</h2><div class="results">${last.map(resultCard).join('')}</div>`:'';
+    $('#'+k+'-results').innerHTML=last.length?`<h2>${k==='swp'?'Ultimi risultati':'Ultimi video'}</h2><div class="results">${last.map(resultCard).join('')}</div>`:'';
   }
 }
-const tileHTML=(h,act)=>`<button class="tile" data-act="${act}" data-id="${esc(h.id)}"><video muted playsinline preload="none" data-src="${esc(h.url)}"></video><span class="cap"><b>${esc(h.model)}</b>${esc(KIND[h.kind]||'')}, ${esc(when(h.created))}</span></button>`;
+const tileHTML=(h,act)=>`<button class="tile" data-act="${act}" data-id="${esc(h.id)}">${h.media==='image'?`<img src="${esc(h.url)}" alt="" loading="lazy">`:`<video muted playsinline preload="none" data-src="${esc(h.url)}"></video>`}<span class="cap"><b>${esc(h.model)}</b>${esc(KIND[h.kind]||'')}, ${esc(when(h.created))}</span></button>`;
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const v=e.target;v.preload='metadata';v.src=vsrc(v.dataset.src);io.unobserve(v)}},{rootMargin:'300px'}):null;
 function lazy(root){for(const v of $$('video[data-src]',root)){if(io)io.observe(v);else{v.preload='metadata';v.src=vsrc(v.dataset.src)}}}
 function renderGallery(){
@@ -780,31 +826,32 @@ async function pollJob(j){
       if(st.error)throw new FalErr(falMsg(0,{detail:st.error}),0,'model');
       let res;try{res=await falResult(j.req)}catch(e){if(e.kind!=='api'&&soft(e))return;throw e}
       const step=j.steps[j.si];
-      const out=step==='frame'?res?.images?.[0]?.url:res?.video?.url;
+      const out=step==='frame'?res?.images?.[0]?.url:(res?.video?.url||res?.image?.url);
+      const media=step!=='frame'&&!res?.video?.url&&res?.image?.url?'image':'video';
       if(!isHttps(out))throw new FalErr('Il modello non ha restituito un file.',0,'bad');
       j.ctx[step]=out;j.si++;
-      if(j.si<j.steps.length)await runStep(j);else finish(j,out);
+      if(j.si<j.steps.length)await runStep(j);else finish(j,out,null,media);
     }
   }catch(e){
     if(j.steps[j.si]==='merge'&&j.ctx.clip)finish(j,j.ctx.clip,'Unione non riuscita: qui c’è solo la parte nuova.');
     else fail(j,e);
   }finally{j.busy=false;if(jobs.includes(j)){saveJobs();liveText(j)}}
 }
-let pT=null;
+let pT=null,pickFor='ext';
 const active=()=>jobs.filter(j=>j.req&&(j.state==='queued'||j.state==='running'));
 function schedulePoll(soon){clearTimeout(pT);if(!active().length)return;pT=setTimeout(pollAll,soon?1500:2500)}
 async function pollAll(){const before=jobs.map(j=>j.id+j.state).join();await Promise.all(active().map(pollJob));if(jobs.map(j=>j.id+j.state).join()!==before)renderJobs();schedulePoll()}
-function finish(j,url,warn){
+function finish(j,url,warn,media){
   const m=findModel(j.kind,j.modelId);
   hist=store.get('hist',hist);if(!Array.isArray(hist))hist=[];
   if(!hist.some(h=>h.id===j.id)){
-    const h={id:j.id,kind:j.kind,model:j.modelName,modelId:j.modelId,prompt:j.o.rawPrompt??j.o.prompt??'',url,thumb:j.thumb||null,created:Date.now(),est:j.est||0,o:j.o,warn:warn||null,src:j.o.video||null};
+    const h={id:j.id,kind:j.kind,model:j.modelName,modelId:j.modelId,prompt:j.o.rawPrompt??j.o.prompt??'',url,thumb:j.thumb||null,created:Date.now(),est:j.est||0,o:j.o,warn:warn||null,src:j.o.video||null,media:media||'video'};
     hist.unshift(h);if(hist.length>300)hist.length=300;
     if(j.kind==='ext'&&m&&m.out==='auto'&&h.src)checkMerge(h);
   }
   jobs=jobs.filter(x=>x.id!==j.id);
   saveHist();saveJobs();renderJobs();renderResults();renderGallery();
-  toast('Video pronto: '+j.modelName);if(document.hidden)document.title='Video pronto';
+  const done=media==='image'?'Foto pronta':'Video pronto';toast(done+': '+j.modelName);if(document.hidden)document.title=done;
 }
 async function checkMerge(h){
   const[a,b]=await Promise.all([probe(h.src),probe(h.url)]);
@@ -817,10 +864,11 @@ async function go(k,btn){
   await modeReady;
   const iss=setupIssue();
   if(iss){if(iss.btn)openSettings(MODE==='server'?'Inserisci la password dell’app per generare.':'Incolla la tua chiave fal.ai per generare.');else{toast(iss.t+': '+iss.d);window.scrollTo({top:0,behavior:'smooth'})}return}
-  const m=curModel(k),v=vals(k,m),prompt=$('#'+k+'-prompt').value.trim();
+  const m=curModel(k),v=vals(k,m),pe=$('#'+k+'-prompt'),prompt=pe?pe.value.trim():'';
   if(k==='i2v'&&!S.i2v.image)return need('Scegli prima una foto.','#i2v-stage');
   if(k==='r2v'){if(!S.r2v.refs.length)return need('Aggiungi almeno un’immagine di riferimento.','#r2v-stage');if(S.r2v.refs.length>m.max)return need(`${m.name} usa al massimo ${m.max} immagini: rimuovine qualcuna.`,'#r2v-stage')}
   if(k==='ext'&&!S.ext.src)return need('Scegli il video da estendere.','#ext-stage');
+  if(k==='swp'){const vid=F.swp.target==='video';if(!(vid?S.swp.video:S.swp.img))return need(vid?'Scegli il video in cui cambiare il volto.':'Scegli la foto in cui cambiare il volto.','#swp-stage');if(!S.swp.face)return need('Scegli il volto da mettere.','#swp-face')}
   if((m.chain?m.chain.np:m.np)&&!prompt)return need('Scrivi cosa deve succedere nel video.','#'+k+'-prompt');
   btn.disabled=true;setTimeout(()=>{btn.disabled=false},1500);
   const seed=String(v.seed??'').trim();
@@ -830,13 +878,14 @@ async function go(k,btn){
   const j={id:uid(),kind:k,modelId:m.id,modelName:chain?m.name+', dall’ultimo fotogramma':m.name,o,state:'upload',prog:0,created:Date.now(),ctx:{},si:0,
     steps:chain?(F.ext.merge?['frame','clip','merge']:['frame','clip']):['main'],
     est:m.price({...o,n:S.r2v.refs.length,end:k==='i2v'&&!!S.i2v.end,srcDur:S.ext.src?.dur||0}),
-    thumb:k==='i2v'?S.i2v.image.preview:k==='r2v'?S.r2v.refs[0].preview:null};
+    thumb:k==='i2v'?S.i2v.image.preview:k==='r2v'?S.r2v.refs[0].preview:k==='swp'?S.swp.face.preview:null};
   jobs.unshift(j);saveJobs();renderJobs();flash(k);
   setTimeout(()=>$('#'+k+'-jobs .job')?.scrollIntoView({behavior:'smooth',block:'center'}),900);
   const prog=p=>{j.prog=p;liveText(j)};
   try{
     if(k==='i2v'){const two=!!S.i2v.end;o.image=await ensureUrl(S.i2v.image,p=>prog(two?p/2:p));if(two)o.end=await ensureUrl(S.i2v.end,p=>prog(.5+p/2));j.thumb=o.image}
     if(k==='r2v'){const n=S.r2v.refs.length;let d=0;o.refs=await Promise.all(S.r2v.refs.map(r=>ensureUrl(r).then(u=>{prog(++d/n);return u})));j.thumb=o.refs[0]}
+    if(k==='swp'){const vid=F.swp.target==='video',t=vid?S.swp.video:S.swp.img;o.media=vid?'video':'image';o.face=await ensureUrl(S.swp.face,p=>prog(p/2));o.target=await ensureUrl(t,p=>prog(.5+p/2));j.thumb=o.face;if(vid)o.srcDur=t.dur||null}
     if(k==='ext'){const s=S.ext.src;o.video=await ensureUrl(s,prog);o.srcDur=s.dur||null;o.parent=s.fromId||null;if(m.opt.mode)o.mode=v.mode}
     j.ready=true;
     await runStep(j);
@@ -850,10 +899,8 @@ function startMerge(h){
 }
 
 /* ---------- Azioni sui video ---------- */
-function setExtSource(h){
-  S.ext.src={url:h.url,preview:h.url,name:h.model,dur:h.dur||null,fromId:h.id};
-  renderExt();show('ext');
-  if(!h.dur)probe(h.url).then(d=>{if(d&&S.ext.src&&S.ext.src.url===h.url){S.ext.src.dur=d;h.dur=d;saveHist();renderExt()}});
+function setExtSource(h,k='ext'){
+  setVid(k,{url:h.url,preview:h.url,name:h.model,dur:h.dur||null,fromId:h.id,h});show(k);
 }
 async function saveVideo(h,btn){
   if(btn._file)return deliver(btn._file,btn,h);
@@ -861,31 +908,38 @@ async function saveVideo(h,btn){
   try{
     const r=await fetch(h.url);if(!r.ok)throw new Error(String(r.status));
     const blob=await r.blob(),stamp=new Date(h.created).toISOString().slice(0,16).replace(/[-:T]/g,'');
-    btn._file=new File([blob],'lanterna-'+stamp+'.mp4',{type:blob.type||'video/mp4'});
+    const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[blob.type]||(h.media==='image'?'jpg':'mp4');
+    btn._file=new File([blob],'lanterna-'+stamp+'.'+ext,{type:blob.type||(h.media==='image'?'image/jpeg':'video/mp4')});
     btn.disabled=false;btn.innerHTML=label;await deliver(btn._file,btn,h);
   }catch(e){
-    const a=document.createElement('a');a.className=btn.className;a.href=h.url;a.target='_blank';a.rel='noopener';a.innerHTML=I.save+'Apri il video';btn.replaceWith(a);
-    toast('Apri il video e salvalo dal menu del browser');
+    const a=document.createElement('a');a.className=btn.className;a.href=h.url;a.target='_blank';a.rel='noopener';a.innerHTML=I.save+'Apri il file';btn.replaceWith(a);
+    toast('Apri il file e salvalo dal menu del browser');
   }
 }
 async function deliver(file,btn,h){
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file]});return}
-    catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){btn.innerHTML=I.save+'Tocca per salvare';toast('Il video è pronto: tocca di nuovo per salvarlo');return}}
+    catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){btn.innerHTML=I.save+'Tocca per salvare';toast('Il file è pronto: tocca di nuovo per salvarlo');return}}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);
 }
 function openView(h){
   $('#view-h').textContent=h.model;
-  const v=$('#view-video');v.src=vsrc(h.url);v.onloadedmetadata=()=>{if(!h.dur&&Number.isFinite(v.duration)){h.dur=v.duration;saveHist();meta()}};
+  const img=h.media==='image',v=$('#view-video'),pic=$('#view-img');v.hidden=img;pic.hidden=!img;
+  if(img){v.removeAttribute('src');pic.src=h.url}else{pic.removeAttribute('src');v.src=vsrc(h.url);v.onloadedmetadata=()=>{if(!h.dur&&Number.isFinite(v.duration)){h.dur=v.duration;saveHist();meta()}}}
   $('#view-prompt').textContent=h.prompt||'Senza testo';
   const meta=()=>{$('#view-meta').textContent=[KIND[h.kind],when(h.created),h.dur?'durata '+secs(h.dur):'',h.est?'costo stimato '+money(h.est):''].filter(Boolean).join(', ')};meta();
-  $('#view-acts').innerHTML=`<button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button><button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button>${h.o&&findModel(h.kind,h.modelId)?`<button class="small" data-act="reuse" data-id="${esc(h.id)}">${I.redo}Riusa</button>`:''}<button class="small" data-act="copy" data-id="${esc(h.id)}">${I.link}Copia link</button><button class="small danger" data-act="del" data-id="${esc(h.id)}">${I.trash}Elimina</button>`;
+  $('#view-acts').innerHTML=`<button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button>${img?`<button class="small" data-act="animate" data-id="${esc(h.id)}">${I.film}Anima</button>`:`<button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button>`}${h.o&&findModel(h.kind,h.modelId)?`<button class="small" data-act="reuse" data-id="${esc(h.id)}">${I.redo}Riusa</button>`:''}<button class="small" data-act="copy" data-id="${esc(h.id)}">${I.link}Copia link</button><button class="small danger" data-act="del" data-id="${esc(h.id)}">${I.trash}Elimina</button>`;
   $('#dlg-view').showModal();
 }
 function reuse(h){
   const k=h.kind,m=findModel(k,h.modelId);if(!m||!h.o)return;
+  if(k==='swp'){
+    const vid=h.o.media==='video';F.swp.target=vid?'video':'image';S.swp.face=h.o.face?{url:h.o.face,preview:h.o.face}:null;
+    if(vid)S.swp.video=h.o.target?{url:h.o.target,preview:h.o.target,name:'Video di partenza',dur:h.o.srcDur||null}:null;else S.swp.img=h.o.target?{url:h.o.target,preview:h.o.target}:null;
+    saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
+  }
   if(k==='ext'){if(m.chain){F.ext.mode='chain';F.ext.chain=m.id}else{F.ext.mode='native';F.ext.model=m.id}if(h.o.video)S.ext.src={url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null}}
   else F[k].model=m.id;
   const v=vals(k,m);for(const key of ['dur','res','ar','audio','mode'])if(h.o[key]!==undefined)v[key]=h.o[key];v.neg=h.o.neg||'';v.seed=h.o.seed??'';
@@ -948,14 +1002,20 @@ document.addEventListener('click',async e=>{
     case'ref-del':S.r2v.refs.splice(+el.dataset.i,1);renderR2V();break;
     case'ref-ins':{const ta=$('#r2v-prompt'),tok='@'+(+el.dataset.i+1),s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s,b=ta.value.slice(0,s),pad=b&&!/\s$/.test(b)?' ':'';
       ta.value=b+pad+tok+' '+ta.value.slice(en);const pos=(b+pad+tok+' ').length;ta.focus();ta.setSelectionRange(pos,pos);F.r2v.prompt=ta.value;saveForms();break}
-    case'src-gal':{const g=$('#pick-grid');g.innerHTML=hist.map(x=>tileHTML(x,'pick-src')).join('');$('#pick-empty').hidden=hist.length>0;$('#dlg-pick').showModal();lazy(g);break}
-    case'pick-src':$('#dlg-pick').close();if(h)setExtSource(h);break;
-    case'src-file':{const[f]=await pickFiles('video/*');if(!f)break;const s={blob:f,preview:URL.createObjectURL(f),name:f.name||'Video dal telefono',size:f.size};S.ext.src=s;renderExt();
-      probe(s.preview).then(d=>{if(S.ext.src===s){s.dur=d;renderExt()}});break}
-    case'src-link':{const r=$('#ext-link');r.hidden=!r.hidden;if(!r.hidden)$('#ext-url').focus();break}
-    case'link-use':{const u=$('#ext-url').value.trim();if(!isHttps(u)){toast('Incolla un link che inizi con https://');break}
-      const s={url:u,preview:u,name:'Video da link'};S.ext.src=s;$('#ext-link').hidden=true;renderExt();probe(u).then(d=>{if(S.ext.src===s){s.dur=d;renderExt()}});break}
+    case'src-gal':{pickFor=el.dataset.k||'ext';const vids=hist.filter(x=>x.media!=='image'),g=$('#pick-grid');g.innerHTML=vids.map(x=>tileHTML(x,'pick-src')).join('');$('#pick-empty').hidden=vids.length>0;$('#dlg-pick').showModal();lazy(g);break}
+    case'pick-src':$('#dlg-pick').close();if(h)setExtSource(h,pickFor);break;
+    case'src-file':{const k=el.dataset.k||'ext',[f]=await pickFiles('video/*');if(!f)break;setVid(k,{blob:f,preview:URL.createObjectURL(f),name:f.name||'Video dal telefono',size:f.size});break}
+    case'src-link':{const k=el.dataset.k||'ext',r=$('#'+k+'-link');r.hidden=!r.hidden;if(!r.hidden)$('#'+k+'-url').focus();break}
+    case'link-use':{const k=el.dataset.k||'ext',u=$('#'+k+'-url').value.trim();if(!isHttps(u)){toast('Incolla un link che inizi con https://');break}
+      $('#'+k+'-link').hidden=true;setVid(k,{url:u,preview:u,name:'Video da link'});break}
     case'ext-clear':S.ext.src=null;renderExt();break;
+    case'swp-target':F.swp.target=el.dataset.v;saveForms();renderSwp();break;
+    case'swp-img':{const[f]=await pickFiles('image/*');if(!f)break;S.swp.img=await imageSlot(f);renderSwp();break}
+    case'swp-img-clear':S.swp.img=null;renderSwp();break;
+    case'swp-vid-clear':S.swp.video=null;renderSwp();break;
+    case'face-pick':{const[f]=await pickFiles('image/*');if(!f)break;S.swp.face=await imageSlot(f);renderSwp();break}
+    case'face-clear':S.swp.face=null;renderSwp();break;
+    case'animate':if(h){S.i2v.image={url:h.url,preview:h.url};S.i2v.end=null;renderI2V();if($('#dlg-view').open)$('#dlg-view').close();show('i2v');toast('Foto pronta: descrivi il movimento e genera')}break;
     case'job-cancel':if(J){try{await falCancel(J.req);jobs=jobs.filter(x=>x!==J);saveJobs();renderJobs();toast('Richiesta annullata')}catch(err){toast('Non annullabile: il modello ha già iniziato.')}}break;
     case'job-retry':if(J){J.miss=0;runStep(J).catch(err=>fail(J,err))}break;
     case'job-del':jobs=jobs.filter(x=>x!==J);saveJobs();renderJobs();break;
@@ -965,7 +1025,7 @@ document.addEventListener('click',async e=>{
     case'merge':if(h)startMerge(h);break;
     case'reuse':if(h)reuse(h);break;
     case'copy':if(h){try{await navigator.clipboard.writeText(h.url);toast('Link copiato')}catch(err){toast('Copia non riuscita')}}break;
-    case'del':if(h)arm(el,I.trash+'Tocca di nuovo per eliminare',()=>{hist=hist.filter(x=>x!==h);saveHist();$('#dlg-view').close();renderResults(true);renderGallery();toast('Video tolto dalla galleria')});break;
+    case'del':if(h)arm(el,I.trash+'Tocca di nuovo per eliminare',()=>{hist=hist.filter(x=>x!==h);saveHist();$('#dlg-view').close();renderResults(true);renderGallery();toast('Tolto dalla galleria')});break;
   }}catch(err){toast(err.message||'Operazione non riuscita.')}
 });
 document.addEventListener('change',e=>{
@@ -987,7 +1047,7 @@ document.addEventListener('input',e=>{
   }
 });
 $('#dlg-view').addEventListener('close',()=>{const v=$('#view-video');v.pause();v.removeAttribute('src');v.load()});
-$('#ext-url').addEventListener('keydown',e=>{if(e.key==='Enter')$('[data-act="link-use"]').click()});
+for(const k of ['ext','swp'])$('#'+k+'-url').addEventListener('keydown',e=>{if(e.key==='Enter')$('#'+k+'-link [data-act="link-use"]').click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='Lanterna';pollAll()}});
 window.addEventListener('hashchange',()=>{const v=H[location.hash];if(v)show(v)});
 window.addEventListener('beforeunload',e=>{if(jobs.some(j=>j.state==='upload'||j.state==='submit')){e.preventDefault();e.returnValue=''}});
@@ -995,7 +1055,7 @@ setInterval(()=>{for(const j of jobs)if(j.state==='running'||j.state==='queued')
 
 /* ---------- Avvio ---------- */
 for(const k of ['i2v','r2v','ext'])$('#'+k+'-prompt').value=F[k].prompt||'';
-renderI2V();renderR2V();renderExt();renderMode();
+renderI2V();renderR2V();renderExt();renderSwp();renderMode();
 for(const k of ['i2v','r2v','ext']){renderModels(k);renderOpts(k)}
 renderJobs();renderResults();renderGallery();refreshKeyUI();
 show(H[location.hash]||'i2v');
