@@ -102,6 +102,10 @@ h2{font:600 23px/1.1 var(--serif);margin:26px 0 4px}
 .field{margin-top:20px}
 .flabel{display:block;font-weight:600;font-size:15px;margin:0 0 8px}
 .hint{margin:8px 0 0;color:var(--dim);font-size:14px;line-height:1.4}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}
+.fhead .flabel{margin:0}
+.clr{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-11px -12px -11px 0;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
+.clr svg{width:16px;height:16px}
 .hint.ok{color:var(--ok)}.hint.bad{color:var(--err)}
 .warn{color:var(--err);font-size:14px;line-height:1.4;margin:8px 0 0}
 textarea,.in{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--s1);padding:12px 14px;font-size:16px;line-height:1.45;color:var(--ink)}
@@ -252,7 +256,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="keycard" data-keycard hidden></div>
   <div class="stage empty" id="i2v-stage"></div>
   <div class="endslot" id="i2v-end" hidden></div>
-  <div class="field"><label class="flabel" for="i2v-prompt">Cosa succede</label><textarea id="i2v-prompt" data-kind="i2v" maxlength="2500" placeholder="Es. si volta verso la camera e sorride, i capelli mossi dal vento; lenta carrellata in avanti, luce del tramonto."></textarea></div>
+  <div class="field"><div class="fhead"><label class="flabel" for="i2v-prompt">Cosa succede</label><button class="clr" id="i2v-clr" data-act="prompt-clr" data-kind="i2v" hidden></button></div><textarea id="i2v-prompt" data-kind="i2v" maxlength="2500" placeholder="Es. si volta verso la camera e sorride, i capelli mossi dal vento; lenta carrellata in avanti, luce del tramonto."></textarea></div>
   <div class="field"><span class="flabel" id="i2v-ml">Modello</span><div class="models" id="i2v-models" role="radiogroup" aria-labelledby="i2v-ml"></div></div>
   <div class="opts" id="i2v-opts"></div>
   <div class="jobs" id="i2v-jobs"></div>
@@ -267,7 +271,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="stagehead"><span class="flabel">Immagini di riferimento</span><span class="hint" id="r2v-count" style="margin:0"></span></div>
   <div class="stage empty" id="r2v-stage"></div>
   <p class="warn" id="r2v-warn" hidden></p>
-  <div class="field"><label class="flabel" for="r2v-prompt">La scena</label><textarea id="r2v-prompt" data-kind="r2v" maxlength="2500" placeholder="Es. @1 cammina su una terrazza al tramonto con @2 accanto; camera a mano che li segue."></textarea><p class="hint">Tocca una foto per inserirla nel testo come @1, @2 e così via.</p></div>
+  <div class="field"><div class="fhead"><label class="flabel" for="r2v-prompt">La scena</label><button class="clr" id="r2v-clr" data-act="prompt-clr" data-kind="r2v" hidden></button></div><textarea id="r2v-prompt" data-kind="r2v" maxlength="2500" placeholder="Es. @1 cammina su una terrazza al tramonto con @2 accanto; camera a mano che li segue."></textarea><p class="hint">Tocca una foto per inserirla nel testo come @1, @2 e così via.</p></div>
   <div class="field"><span class="flabel" id="r2v-ml">Modello</span><div class="models" id="r2v-models" role="radiogroup" aria-labelledby="r2v-ml"></div></div>
   <div class="opts" id="r2v-opts"></div>
   <div class="jobs" id="r2v-jobs"></div>
@@ -283,7 +287,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="linkrow" id="ext-link" hidden><div class="keyrow"><input class="in" id="ext-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/video.mp4" aria-label="Link del video"><button class="small" data-act="link-use">Usa</button></div></div>
   <p class="hint" id="ext-info"></p>
   <p class="warn" id="ext-warn" hidden></p>
-  <div class="field"><label class="flabel" for="ext-prompt">Cosa succede dopo</label><textarea id="ext-prompt" data-kind="ext" maxlength="2500" placeholder="Es. la camera si allarga e rivela il mare; il soggetto si allontana lungo la riva."></textarea></div>
+  <div class="field"><div class="fhead"><label class="flabel" for="ext-prompt">Cosa succede dopo</label><button class="clr" id="ext-clr" data-act="prompt-clr" data-kind="ext" hidden></button></div><textarea id="ext-prompt" data-kind="ext" maxlength="2500" placeholder="Es. la camera si allarga e rivela il mare; il soggetto si allontana lungo la riva."></textarea></div>
   <div class="field"><span class="flabel" id="ext-mm">Metodo</span><div class="seg" role="group" aria-labelledby="ext-mm"><button data-act="mode" data-v="native" aria-pressed="true">Estensione diretta</button><button data-act="mode" data-v="chain" aria-pressed="false">Dall’ultimo fotogramma</button></div><p class="hint" id="ext-modehint"></p></div>
   <div class="field"><span class="flabel" id="ext-ml">Modello</span><div class="models" id="ext-models" role="radiogroup" aria-labelledby="ext-ml"></div></div>
   <div class="opts" id="ext-opts"></div>
@@ -306,7 +310,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <p class="hint" id="swp-info"></p>
   <p class="warn" id="swp-warn" hidden></p>
   <div class="field" id="swp-people-field" hidden><div class="stagehead"><span class="flabel">Le nuove persone</span><span class="hint" id="swp-people-count" style="margin:0"></span></div><div class="stage empty" id="swp-people"></div><p class="hint">Una foto per persona, meglio a mezzo busto o a figura intera. Prendono il posto delle persone principali del video da sinistra a destra.</p></div>
-  <div class="field" id="swp-prompt-field" hidden><label class="flabel" for="swp-prompt">Chi diventa chi (facoltativo)</label><textarea id="swp-prompt" data-kind="swp" maxlength="2500" placeholder="Es. la persona della foto 1 prende il posto dell’uomo con la giacca, quella della foto 2 della donna a destra."></textarea></div>
+  <div class="field" id="swp-prompt-field" hidden><div class="fhead"><label class="flabel" for="swp-prompt">Chi diventa chi (facoltativo)</label><button class="clr" id="swp-clr" data-act="prompt-clr" data-kind="swp" hidden></button></div><textarea id="swp-prompt" data-kind="swp" maxlength="2500" placeholder="Es. la persona della foto 1 prende il posto dell’uomo con la giacca, quella della foto 2 della donna a destra."></textarea></div>
   <div class="field" id="swp-faces-field"><span class="flabel">I volti da mettere</span><div id="swp-face"></div><div id="swp-face2" style="margin-top:10px"></div><p class="hint" id="swp-face-hint"></p><p class="warn" id="swp-face-warn" hidden></p></div>
   <div class="field"><span class="flabel" id="swp-ml">Modello</span><div class="models" id="swp-models" role="radiogroup" aria-labelledby="swp-ml"></div></div>
   <div class="opts" id="swp-opts" hidden></div>
@@ -403,6 +407,7 @@ const I={
   link:sv('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1-1"/>'),
   trash:sv('<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/>'),
   redo:sv('<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>'),
+  undo:sv('<path d="M4 12a8 8 0 1 0 2.34-5.66"/><path d="M4 4v5h5"/>'),
   up:sv('<path d="m6 15 6-6 6 6"/>'),
   down:sv('<path d="m6 9 6 6 6-6"/>'),
   mon:sv('<rect x="2.5" y="7" width="5.5" height="10" rx="1.5"/><rect x="9.25" y="7" width="5.5" height="10" rx="1.5"/><rect x="16" y="7" width="5.5" height="10" rx="1.5"/>'),
@@ -550,7 +555,10 @@ S.mon.clips=(Array.isArray(F.mon.clips)?F.mon.clips:[]).filter(c=>c&&isHttps(c.u
 function saveMon(){F.mon.clips=S.mon.clips.filter(c=>isHttps(c.url)).map(c=>({url:c.url,name:c.name,sub:c.sub||'',dur:c.dur||null,fromId:c.fromId||null}));saveForms()}
 const saveJobs=()=>store.set('jobs',jobs.map(({busy,...j})=>j));
 const saveHist=()=>store.set('hist',hist);
-let fT;const saveForms=()=>{clearTimeout(fT);fT=setTimeout(()=>store.set('forms',F),250)};
+let fT=0;const saveForms=()=>{clearTimeout(fT);fT=setTimeout(()=>{fT=0;store.set('forms',F)},250)};
+// Salva subito le modifiche in sospeso se la pagina viene chiusa o messa in background.
+const flushForms=()=>{if(fT){clearTimeout(fT);fT=0;store.set('forms',F)}};
+addEventListener('pagehide',flushForms);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushForms()});
 
 const LISTS={i2v:I2V,r2v:R2V};
 const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?(F.swp.what==='person'?[RECAST]:[swpModel()]):LISTS[k];
@@ -840,6 +848,24 @@ function renderExtWarn(){
 function renderMode(){
   for(const b of $$('#v-ext .seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===F.ext.mode));
   $('#ext-modehint').textContent=F.ext.mode==='chain'?'Prende l’ultimo fotogramma, lo anima con il modello scelto e unisce i due video. Funziona con qualsiasi video.':'Il modello continua direttamente il video. Ogni modello ha i suoi limiti sul video di partenza.';
+}
+
+/* ---------- Cancella / ripristina il testo ---------- */
+// Il testo cancellato resta recuperabile finché non scrivi di nuovo nel campo.
+const undoP={};
+function renderClr(k){
+  const ta=$('#'+k+'-prompt'),b=$('#'+k+'-clr');if(!ta||!b)return;
+  if(ta.value)delete undoP[k];
+  const undo=!ta.value&&undoP[k]!=null;
+  b.hidden=!ta.value&&!undo;
+  b.innerHTML=undo?I.undo+'Ripristina':I.x+'Cancella';
+  b.setAttribute('aria-label',undo?'Ripristina il testo cancellato':'Cancella il testo');
+}
+function clearPrompt(k){
+  const ta=$('#'+k+'-prompt');
+  if(ta.value){undoP[k]=ta.value;ta.value='';toast('Testo cancellato')}
+  else if(undoP[k]!=null){ta.value=undoP[k];delete undoP[k]}
+  F[k].prompt=ta.value;saveForms();flushForms();renderClr(k);
 }
 
 /* ---------- Montaggio ---------- */
@@ -1139,7 +1165,7 @@ function reuse(h){
   if(k==='swp'&&h.o.what==='person'){
     F.swp.what='person';S.swp.video=h.o.video?{url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null}:null;S.swp.people=(h.o.refs||[]).map(u=>({url:u,preview:u}));
     const v=vals(k,m);for(const key of ['res','realism'])if(h.o[key]!==undefined)v[key]=h.o[key];
-    F.swp.prompt=h.prompt||'';$('#swp-prompt').value=F.swp.prompt;saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
+    F.swp.prompt=h.prompt||'';$('#swp-prompt').value=F.swp.prompt;delete undoP.swp;renderClr('swp');saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
   }
   if(k==='swp'){
     F.swp.what='face';const vid=h.o.media==='video';F.swp.target=vid?'video':'image';S.swp.face=h.o.face?{url:h.o.face,preview:h.o.face}:null;S.swp.face2=h.o.face2?{url:h.o.face2,preview:h.o.face2}:null;if(h.o.g1)F.swp.g1=h.o.g1;if(h.o.g2)F.swp.g2=h.o.g2;
@@ -1151,7 +1177,7 @@ function reuse(h){
   const v=vals(k,m);for(const key of ['dur','res','ar','audio','mode'])if(h.o[key]!==undefined)v[key]=h.o[key];v.neg=h.o.neg||'';v.seed=h.o.seed??'';
   if(k==='i2v'){S.i2v.image=h.o.image?{url:h.o.image,preview:h.o.image}:null;S.i2v.end=h.o.end?{url:h.o.end,preview:h.o.end}:null}
   if(k==='r2v')S.r2v.refs=(h.o.refs||[]).map(u=>({url:u,preview:u}));
-  F[k].prompt=h.prompt||'';$('#'+k+'-prompt').value=F[k].prompt;saveForms();
+  F[k].prompt=h.prompt||'';$('#'+k+'-prompt').value=F[k].prompt;delete undoP[k];renderClr(k);saveForms();
   renderMode();renderModels(k);renderOpts(k);({i2v:renderI2V,r2v:renderR2V,ext:renderExt})[k]();
   $('#dlg-view').close();show(k);toast('Impostazioni caricate: modifica e genera di nuovo');
 }
@@ -1207,8 +1233,9 @@ document.addEventListener('click',async e=>{
       for(const f of fs.slice(0,room)){try{S.r2v.refs.push(await imageSlot(f))}catch(err){toast(err.message)}}renderR2V();break}
     case'ref-del':S.r2v.refs.splice(+el.dataset.i,1);renderR2V();break;
     case'ref-ins':{const ta=$('#r2v-prompt'),tok='@'+(+el.dataset.i+1),s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s,b=ta.value.slice(0,s),pad=b&&!/\s$/.test(b)?' ':'';
-      ta.value=b+pad+tok+' '+ta.value.slice(en);const pos=(b+pad+tok+' ').length;ta.focus();ta.setSelectionRange(pos,pos);F.r2v.prompt=ta.value;saveForms();break}
+      ta.value=b+pad+tok+' '+ta.value.slice(en);const pos=(b+pad+tok+' ').length;ta.focus();ta.setSelectionRange(pos,pos);F.r2v.prompt=ta.value;saveForms();renderClr('r2v');break}
     case'src-gal':openPicker(el.dataset.k||'ext');break;
+    case'prompt-clr':clearPrompt(el.dataset.kind);break;
     case'pick-mon':{const id=el.dataset.id,i=pickSel.indexOf(id);if(i>=0)pickSel.splice(i,1);else if(S.mon.clips.length+pickSel.length>=MAXC){toast(`Al massimo ${MAXC} clip in un montaggio.`);break}else pickSel.push(id);markPick();break}
     case'pick-add':{const add=pickSel.map(id=>hist.find(x=>x.id===id)).filter(Boolean).map(histClip);$('#dlg-pick').close();if(add.length)addMon(add);break}
     case'mon-file':{const room=MAXC-S.mon.clips.length;if(room<=0){toast(`Al massimo ${MAXC} clip in un montaggio.`);break}const fs=await pickFiles('video/*',true);if(!fs.length)break;
@@ -1264,7 +1291,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.tagName==='TEXTAREA'&&t.dataset.kind){F[t.dataset.kind].prompt=t.value;saveForms();return}
+  if(t.tagName==='TEXTAREA'&&t.dataset.kind){F[t.dataset.kind].prompt=t.value;saveForms();renderClr(t.dataset.kind);return}
   if(t.dataset.k&&(t.type==='range'||t.type==='text')){
     const view=t.closest('.view');if(!view)return;const k=view.id.slice(2),v=vals(k,curModel(k));
     if(t.type==='range'){v.dur=+t.value;const out=$('#'+t.id+'v');if(out)out.textContent=t.value+' s';renderEst(k)}else v[t.dataset.k]=t.value;
@@ -1279,7 +1306,7 @@ window.addEventListener('beforeunload',e=>{if(jobs.some(j=>j.state==='upload'||j
 setInterval(()=>{for(const j of jobs)if(j.state==='running'||j.state==='queued')liveText(j)},1000);
 
 /* ---------- Avvio ---------- */
-for(const k of ['i2v','r2v','ext','swp'])$('#'+k+'-prompt').value=F[k].prompt||'';
+for(const k of ['i2v','r2v','ext','swp']){$('#'+k+'-prompt').value=F[k].prompt||'';renderClr(k)}
 renderI2V();renderR2V();renderExt();renderSwp();renderMode();renderMon();
 for(const k of ['i2v','r2v','ext']){renderModels(k);renderOpts(k)}
 renderJobs();renderResults();renderGallery();refreshKeyUI();
