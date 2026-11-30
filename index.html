@@ -110,6 +110,7 @@ h2{font:600 23px/1.1 var(--serif);margin:26px 0 4px}
 .warn{color:var(--err);font-size:14px;line-height:1.4;margin:8px 0 0}
 textarea,.in{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--s1);padding:12px 14px;font-size:16px;line-height:1.45;color:var(--ink)}
 textarea{min-height:110px;resize:vertical;display:block}
+textarea.short{min-height:76px}
 .in{height:50px}
 textarea::placeholder,.in::placeholder{color:var(--dim);opacity:1}
 textarea:focus,.in:focus{outline:none;border-color:var(--lume);box-shadow:0 0 0 3px rgba(207,232,255,.16)}
@@ -205,7 +206,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
 .keyrow{display:flex;gap:8px;align-items:center}
 .keyrow .in{flex:1}
 .sep{border:0;border-top:1px solid var(--line);margin:22px 0}
-.vprompt{margin:12px 0 4px;overflow-wrap:anywhere}
+.vprompt{margin:12px 0 4px;overflow-wrap:anywhere;white-space:pre-line}
 .linkrow{margin-top:10px}
 
 .toast{position:fixed;z-index:60;left:50%;bottom:calc(var(--tab) + var(--sb) + 96px);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
@@ -256,7 +257,8 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="keycard" data-keycard hidden></div>
   <div class="stage empty" id="i2v-stage"></div>
   <div class="endslot" id="i2v-end" hidden></div>
-  <div class="field"><div class="fhead"><label class="flabel" for="i2v-prompt">Cosa succede</label><button class="clr" id="i2v-clr" data-act="prompt-clr" data-kind="i2v" hidden></button></div><textarea id="i2v-prompt" data-kind="i2v" maxlength="2500" placeholder="Es. si volta verso la camera e sorride, i capelli mossi dal vento; lenta carrellata in avanti, luce del tramonto."></textarea></div>
+  <div class="field"><div class="fhead"><label class="flabel" for="i2v-prompt">Cosa succede</label><button class="clr" id="i2v-clr" data-act="prompt-clr" data-for="i2v-prompt" hidden></button></div><textarea id="i2v-prompt" data-kind="i2v" maxlength="2500" placeholder="Es. si volta verso la camera e sorride, i capelli mossi dal vento; lenta carrellata in avanti, luce del tramonto."></textarea></div>
+  <div class="field" id="i2v-neg-field"><div class="fhead" id="i2v-neg-head"><label class="flabel" for="i2v-neg">Da evitare (facoltativo)</label><button class="clr" id="i2v-neg-clr" data-act="prompt-clr" data-for="i2v-neg" hidden></button></div><textarea class="short" id="i2v-neg" data-kind="i2v" data-field="neg" maxlength="500" placeholder="Es. sfocato, deformato, mani strane, scritte, cambi di inquadratura"></textarea><p class="hint" id="i2v-neg-hint" hidden></p></div>
   <div class="field"><span class="flabel" id="i2v-ml">Modello</span><div class="models" id="i2v-models" role="radiogroup" aria-labelledby="i2v-ml"></div></div>
   <div class="opts" id="i2v-opts"></div>
   <div class="jobs" id="i2v-jobs"></div>
@@ -271,7 +273,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="stagehead"><span class="flabel">Immagini di riferimento</span><span class="hint" id="r2v-count" style="margin:0"></span></div>
   <div class="stage empty" id="r2v-stage"></div>
   <p class="warn" id="r2v-warn" hidden></p>
-  <div class="field"><div class="fhead"><label class="flabel" for="r2v-prompt">La scena</label><button class="clr" id="r2v-clr" data-act="prompt-clr" data-kind="r2v" hidden></button></div><textarea id="r2v-prompt" data-kind="r2v" maxlength="2500" placeholder="Es. @1 cammina su una terrazza al tramonto con @2 accanto; camera a mano che li segue."></textarea><p class="hint">Tocca una foto per inserirla nel testo come @1, @2 e così via.</p></div>
+  <div class="field"><div class="fhead"><label class="flabel" for="r2v-prompt">La scena</label><button class="clr" id="r2v-clr" data-act="prompt-clr" data-for="r2v-prompt" hidden></button></div><textarea id="r2v-prompt" data-kind="r2v" maxlength="2500" placeholder="Es. @1 cammina su una terrazza al tramonto con @2 accanto; camera a mano che li segue."></textarea><p class="hint">Tocca una foto per inserirla nel testo come @1, @2 e così via.</p></div>
   <div class="field"><span class="flabel" id="r2v-ml">Modello</span><div class="models" id="r2v-models" role="radiogroup" aria-labelledby="r2v-ml"></div></div>
   <div class="opts" id="r2v-opts"></div>
   <div class="jobs" id="r2v-jobs"></div>
@@ -287,7 +289,8 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="linkrow" id="ext-link" hidden><div class="keyrow"><input class="in" id="ext-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/video.mp4" aria-label="Link del video"><button class="small" data-act="link-use">Usa</button></div></div>
   <p class="hint" id="ext-info"></p>
   <p class="warn" id="ext-warn" hidden></p>
-  <div class="field"><div class="fhead"><label class="flabel" for="ext-prompt">Cosa succede dopo</label><button class="clr" id="ext-clr" data-act="prompt-clr" data-kind="ext" hidden></button></div><textarea id="ext-prompt" data-kind="ext" maxlength="2500" placeholder="Es. la camera si allarga e rivela il mare; il soggetto si allontana lungo la riva."></textarea></div>
+  <div class="field"><div class="fhead"><label class="flabel" for="ext-prompt">Cosa succede dopo</label><button class="clr" id="ext-clr" data-act="prompt-clr" data-for="ext-prompt" hidden></button></div><textarea id="ext-prompt" data-kind="ext" maxlength="2500" placeholder="Es. la camera si allarga e rivela il mare; il soggetto si allontana lungo la riva."></textarea></div>
+  <div class="field" id="ext-neg-field"><div class="fhead" id="ext-neg-head"><label class="flabel" for="ext-neg">Da evitare (facoltativo)</label><button class="clr" id="ext-neg-clr" data-act="prompt-clr" data-for="ext-neg" hidden></button></div><textarea class="short" id="ext-neg" data-kind="ext" data-field="neg" maxlength="500" placeholder="Es. sfocato, deformato, mani strane, scritte, cambi di inquadratura"></textarea><p class="hint" id="ext-neg-hint" hidden></p></div>
   <div class="field"><span class="flabel" id="ext-mm">Metodo</span><div class="seg" role="group" aria-labelledby="ext-mm"><button data-act="mode" data-v="native" aria-pressed="true">Estensione diretta</button><button data-act="mode" data-v="chain" aria-pressed="false">Dall’ultimo fotogramma</button></div><p class="hint" id="ext-modehint"></p></div>
   <div class="field"><span class="flabel" id="ext-ml">Modello</span><div class="models" id="ext-models" role="radiogroup" aria-labelledby="ext-ml"></div></div>
   <div class="opts" id="ext-opts"></div>
@@ -310,7 +313,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <p class="hint" id="swp-info"></p>
   <p class="warn" id="swp-warn" hidden></p>
   <div class="field" id="swp-people-field" hidden><div class="stagehead"><span class="flabel">Le nuove persone</span><span class="hint" id="swp-people-count" style="margin:0"></span></div><div class="stage empty" id="swp-people"></div><p class="hint">Una foto per persona, meglio a mezzo busto o a figura intera. Prendono il posto delle persone principali del video da sinistra a destra.</p></div>
-  <div class="field" id="swp-prompt-field" hidden><div class="fhead"><label class="flabel" for="swp-prompt">Chi diventa chi (facoltativo)</label><button class="clr" id="swp-clr" data-act="prompt-clr" data-kind="swp" hidden></button></div><textarea id="swp-prompt" data-kind="swp" maxlength="2500" placeholder="Es. la persona della foto 1 prende il posto dell’uomo con la giacca, quella della foto 2 della donna a destra."></textarea></div>
+  <div class="field" id="swp-prompt-field" hidden><div class="fhead"><label class="flabel" for="swp-prompt">Chi diventa chi (facoltativo)</label><button class="clr" id="swp-clr" data-act="prompt-clr" data-for="swp-prompt" hidden></button></div><textarea id="swp-prompt" data-kind="swp" maxlength="2500" placeholder="Es. la persona della foto 1 prende il posto dell’uomo con la giacca, quella della foto 2 della donna a destra."></textarea></div>
   <div class="field" id="swp-faces-field"><span class="flabel">I volti da mettere</span><div id="swp-face"></div><div id="swp-face2" style="margin-top:10px"></div><p class="hint" id="swp-face-hint"></p><p class="warn" id="swp-face-warn" hidden></p></div>
   <div class="field"><span class="flabel" id="swp-ml">Modello</span><div class="models" id="swp-models" role="radiogroup" aria-labelledby="swp-ml"></div></div>
   <div class="opts" id="swp-opts" hidden></div>
@@ -499,9 +502,9 @@ const EXT=[
   build:o=>({prompt:o.prompt,video_url:o.video,duration:o.dur,mode:o.mode})},
  {id:'veox',name:'Veo 3.1 Fast',ep:'fal-ai/veo3.1/fast/extend-video',rate:'$0.10–0.15/s',np:true,out:'auto',
   blurb:'Google. Pensato per video creati con Veo (720p o 1080p, 16:9 o 9:16).',
-  opt:{audio:{def:true}},
+  opt:{audio:{def:true},neg:true},
   price:o=>(o.audio?0.15:0.10)*7,
-  build:o=>({prompt:o.prompt,video_url:o.video,generate_audio:o.audio})},
+  build:o=>({prompt:o.prompt,video_url:o.video,generate_audio:o.audio,negative_prompt:o.neg})},
 ];
 const SWP_I=[{id:'hm-img',name:'Face Swap foto',ep:'half-moon-ai/ai-face-swap/faceswapimage',rate:'prezzo su fal.ai',
   blurb:'Sostituisce il viso nella foto e mantiene luce ed espressione.',opt:{},price:()=>NaN,
@@ -546,6 +549,7 @@ for(const j of jobs){delete j.busy;if(typeof j.thumb==='string'&&!isHttps(j.thum
   else if(j.state==='submit'){j.state='error';j.err=UNCLEAR}}
 const F=store.get('forms',{})||{};
 for(const k of ['i2v','r2v','ext','swp'])F[k]={prompt:'',vals:{},...(F[k]||{})};
+for(const k of ['i2v','ext'])if(typeof F[k].neg!=='string'){const vs=Object.values(F[k].vals||{});F[k].neg=String((vs.find(v=>v&&v.neg)||{}).neg||'')}
 F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;F.swp.target??='image';F.swp.what??='face';F.swp.g1??='male';F.swp.g2??='female';
 const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,face2:null,img:null,video:null,people:[]},mon:{clips:[]}};
 // Le clip del montaggio già su fal.ai restano salvate tra una visita e l'altra; quelle solo sul telefono no.
@@ -755,15 +759,23 @@ function optsHTML(k){
   if(o.audio)h+=`<label class="tg"><span>Audio generato</span><input type="checkbox" data-k="audio"${v.audio?' checked':''}></label>`;
   if(o.realism)h+=`<label class="tg"><span>Più realismo (pelle e luci)</span><input type="checkbox" data-k="realism"${v.realism?' checked':''}></label>`;
   if(k==='ext'&&m.chain)h+=`<label class="tg"><span>Unisci al video di partenza</span><input type="checkbox" data-k="merge"${F.ext.merge?' checked':''}></label>`;
-  if(o.neg||o.seed){
+  if(o.seed){
     h+='<details class="more"><summary>Altre opzioni</summary>';
-    if(o.neg)h+=`<label class="flabel" for="${p}neg">Da evitare</label><input class="in" id="${p}neg" data-k="neg" type="text" value="${esc(v.neg)}" placeholder="Es. sfocato, deformato, scritte">`;
     if(o.seed)h+=`<label class="flabel" for="${p}seed">Seed</label><input class="in" id="${p}seed" data-k="seed" type="text" inputmode="numeric" value="${esc(v.seed)}" placeholder="Casuale"><p class="hint">Stesso seed e stesse impostazioni danno risultati simili.</p>`;
     h+='</details>';
   }
   return h||'<p class="hint" style="margin:0">Nessuna opzione da scegliere per questo modello.</p>';
 }
-function renderOpts(k){const box=$('#'+k+'-opts');if(box){box.innerHTML=optsHTML(k);if(k==='swp')box.hidden=!Object.keys(curModel(k).opt).length}renderEst(k)}
+function renderOpts(k){const box=$('#'+k+'-opts');if(box){box.innerHTML=optsHTML(k);if(k==='swp')box.hidden=!Object.keys(curModel(k).opt).length}renderEst(k);renderNeg(k)}
+const andList=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0]||'';
+// "Da evitare" si mostra solo con i modelli che lo accettano; con gli altri resta una riga che dice quali scegliere.
+function renderNeg(k){
+  const box=$('#'+k+'-neg-field');if(!box)return;
+  const m=curModel(k),ok=!!m.opt.neg,names=curList(k).filter(x=>x.opt.neg).map(x=>x.name),hint=$('#'+k+'-neg-hint');
+  box.hidden=!names.length;$('#'+k+'-neg-head').hidden=$('#'+k+'-neg').hidden=!ok;hint.hidden=ok;
+  if(!ok)hint.textContent=(F[k].neg.trim()?`“Da evitare” non viene usato con ${m.name}: è disponibile con `:'“Da evitare” è disponibile con ')+andList(names)+'.';
+  renderClr(k+'-neg');
+}
 function renderEst(k){
   const m=curModel(k),v=vals(k,m);
   const p=m.price({...v,dur:+v.dur||0,n:Math.max(1,S.r2v.refs.length),end:!!S.i2v.end,srcDur:(k==='swp'?S.swp.video?.dur:S.ext.src?.dur)||0});
@@ -853,19 +865,20 @@ function renderMode(){
 /* ---------- Cancella / ripristina il testo ---------- */
 // Il testo cancellato resta recuperabile finché non scrivi di nuovo nel campo.
 const undoP={};
-function renderClr(k){
-  const ta=$('#'+k+'-prompt'),b=$('#'+k+'-clr');if(!ta||!b)return;
-  if(ta.value)delete undoP[k];
-  const undo=!ta.value&&undoP[k]!=null;
-  b.hidden=!ta.value&&!undo;
+const fid=x=>x.includes('-')?x:x+'-prompt';
+function renderClr(x){
+  const id=fid(x),ta=$('#'+id),b=$(`[data-act="prompt-clr"][data-for="${id}"]`);if(!ta||!b)return;
+  if(ta.value)delete undoP[id];
+  const undo=!ta.value&&undoP[id]!=null;
+  b.hidden=ta.hidden||(!ta.value&&!undo);
   b.innerHTML=undo?I.undo+'Ripristina':I.x+'Cancella';
   b.setAttribute('aria-label',undo?'Ripristina il testo cancellato':'Cancella il testo');
 }
-function clearPrompt(k){
-  const ta=$('#'+k+'-prompt');
-  if(ta.value){undoP[k]=ta.value;ta.value='';toast('Testo cancellato')}
-  else if(undoP[k]!=null){ta.value=undoP[k];delete undoP[k]}
-  F[k].prompt=ta.value;saveForms();flushForms();renderClr(k);
+function clearPrompt(id){
+  const ta=$('#'+id),[k,f]=id.split('-');if(!ta)return;
+  if(ta.value){undoP[id]=ta.value;ta.value='';toast('Testo cancellato')}
+  else if(undoP[id]!=null){ta.value=undoP[id];delete undoP[id]}
+  F[k][f]=ta.value;saveForms();flushForms();renderClr(id);if(f==='neg')renderNeg(k);
 }
 
 /* ---------- Montaggio ---------- */
@@ -1094,7 +1107,8 @@ async function go(k,btn){
   if((m.chain?m.chain.np:m.np)&&!prompt)return need('Scrivi cosa deve succedere nel video.','#'+k+'-prompt');
   btn.disabled=true;setTimeout(()=>{btn.disabled=false},1500);
   const seed=String(v.seed??'').trim();
-  const o={...v,dur:v.dur!=null?+v.dur:undefined,neg:v.neg||undefined,seed:/^\d+$/.test(seed)?+seed:undefined,prompt,rawPrompt:prompt};
+  const neg=m.opt.neg&&F[k].neg?F[k].neg.trim():'';
+  const o={...v,dur:v.dur!=null?+v.dur:undefined,neg:neg||undefined,seed:/^\d+$/.test(seed)?+seed:undefined,prompt,rawPrompt:prompt};
   if(k==='r2v')o.prompt=convertRefs(prompt,m,S.r2v.refs.length);
   const chain=k==='ext'&&m.chain;
   const j={id:uid(),kind:k,modelId:m.id,modelName:chain?m.name+', dall’ultimo fotogramma':m.name,o,state:'upload',prog:0,created:Date.now(),ctx:{},si:0,
@@ -1151,7 +1165,7 @@ function openView(h){
   $('#view-h').textContent=h.model;
   const img=h.media==='image',v=$('#view-video'),pic=$('#view-img');v.hidden=img;pic.hidden=!img;
   if(img){v.removeAttribute('src');pic.src=h.url}else{pic.removeAttribute('src');v.src=vsrc(h.url);v.onloadedmetadata=()=>{if(!h.dur&&Number.isFinite(v.duration)){h.dur=v.duration;saveHist();meta()}}}
-  $('#view-prompt').textContent=h.prompt||'Senza testo';
+  $('#view-prompt').textContent=(h.prompt||'Senza testo')+(h.o?.neg?'\nDa evitare: '+h.o.neg:'');
   const meta=()=>{$('#view-meta').textContent=[kindOf(h),when(h.created),h.dur?'durata '+secs(h.dur):'',h.est?'costo stimato '+money(h.est):''].filter(Boolean).join(', ')};meta();
   $('#view-acts').innerHTML=`<button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button>${img?`<button class="small" data-act="animate" data-id="${esc(h.id)}">${I.film}Anima</button>`:`<button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button><button class="small" data-act="to-mon" data-id="${esc(h.id)}">${I.mon}Al montaggio</button>`}${h.o&&findModel(h.kind,h.modelId)?`<button class="small" data-act="reuse" data-id="${esc(h.id)}">${I.redo}Riusa</button>`:''}<button class="small" data-act="copy" data-id="${esc(h.id)}">${I.link}Copia link</button><button class="small danger" data-act="del" data-id="${esc(h.id)}">${I.trash}Elimina</button>`;
   $('#dlg-view').showModal();
@@ -1165,7 +1179,7 @@ function reuse(h){
   if(k==='swp'&&h.o.what==='person'){
     F.swp.what='person';S.swp.video=h.o.video?{url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null}:null;S.swp.people=(h.o.refs||[]).map(u=>({url:u,preview:u}));
     const v=vals(k,m);for(const key of ['res','realism'])if(h.o[key]!==undefined)v[key]=h.o[key];
-    F.swp.prompt=h.prompt||'';$('#swp-prompt').value=F.swp.prompt;delete undoP.swp;renderClr('swp');saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
+    F.swp.prompt=h.prompt||'';$('#swp-prompt').value=F.swp.prompt;delete undoP['swp-prompt'];renderClr('swp');saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
   }
   if(k==='swp'){
     F.swp.what='face';const vid=h.o.media==='video';F.swp.target=vid?'video':'image';S.swp.face=h.o.face?{url:h.o.face,preview:h.o.face}:null;S.swp.face2=h.o.face2?{url:h.o.face2,preview:h.o.face2}:null;if(h.o.g1)F.swp.g1=h.o.g1;if(h.o.g2)F.swp.g2=h.o.g2;
@@ -1174,10 +1188,11 @@ function reuse(h){
   }
   if(k==='ext'){if(m.chain){F.ext.mode='chain';F.ext.chain=m.id}else{F.ext.mode='native';F.ext.model=m.id}if(h.o.video)S.ext.src={url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null}}
   else F[k].model=m.id;
-  const v=vals(k,m);for(const key of ['dur','res','ar','audio','mode'])if(h.o[key]!==undefined)v[key]=h.o[key];v.neg=h.o.neg||'';v.seed=h.o.seed??'';
+  const v=vals(k,m);for(const key of ['dur','res','ar','audio','mode'])if(h.o[key]!==undefined)v[key]=h.o[key];v.seed=h.o.seed??'';
+  if($('#'+k+'-neg')){F[k].neg=h.o.neg||'';$('#'+k+'-neg').value=F[k].neg;delete undoP[k+'-neg']}
   if(k==='i2v'){S.i2v.image=h.o.image?{url:h.o.image,preview:h.o.image}:null;S.i2v.end=h.o.end?{url:h.o.end,preview:h.o.end}:null}
   if(k==='r2v')S.r2v.refs=(h.o.refs||[]).map(u=>({url:u,preview:u}));
-  F[k].prompt=h.prompt||'';$('#'+k+'-prompt').value=F[k].prompt;delete undoP[k];renderClr(k);saveForms();
+  F[k].prompt=h.prompt||'';$('#'+k+'-prompt').value=F[k].prompt;delete undoP[k+'-prompt'];renderClr(k);saveForms();
   renderMode();renderModels(k);renderOpts(k);({i2v:renderI2V,r2v:renderR2V,ext:renderExt})[k]();
   $('#dlg-view').close();show(k);toast('Impostazioni caricate: modifica e genera di nuovo');
 }
@@ -1235,7 +1250,7 @@ document.addEventListener('click',async e=>{
     case'ref-ins':{const ta=$('#r2v-prompt'),tok='@'+(+el.dataset.i+1),s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s,b=ta.value.slice(0,s),pad=b&&!/\s$/.test(b)?' ':'';
       ta.value=b+pad+tok+' '+ta.value.slice(en);const pos=(b+pad+tok+' ').length;ta.focus();ta.setSelectionRange(pos,pos);F.r2v.prompt=ta.value;saveForms();renderClr('r2v');break}
     case'src-gal':openPicker(el.dataset.k||'ext');break;
-    case'prompt-clr':clearPrompt(el.dataset.kind);break;
+    case'prompt-clr':clearPrompt(el.dataset.for);break;
     case'pick-mon':{const id=el.dataset.id,i=pickSel.indexOf(id);if(i>=0)pickSel.splice(i,1);else if(S.mon.clips.length+pickSel.length>=MAXC){toast(`Al massimo ${MAXC} clip in un montaggio.`);break}else pickSel.push(id);markPick();break}
     case'pick-add':{const add=pickSel.map(id=>hist.find(x=>x.id===id)).filter(Boolean).map(histClip);$('#dlg-pick').close();if(add.length)addMon(add);break}
     case'mon-file':{const room=MAXC-S.mon.clips.length;if(room<=0){toast(`Al massimo ${MAXC} clip in un montaggio.`);break}const fs=await pickFiles('video/*',true);if(!fs.length)break;
@@ -1291,7 +1306,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.tagName==='TEXTAREA'&&t.dataset.kind){F[t.dataset.kind].prompt=t.value;saveForms();renderClr(t.dataset.kind);return}
+  if(t.tagName==='TEXTAREA'&&t.dataset.kind){F[t.dataset.kind][t.dataset.field||'prompt']=t.value;saveForms();renderClr(t.id);return}
   if(t.dataset.k&&(t.type==='range'||t.type==='text')){
     const view=t.closest('.view');if(!view)return;const k=view.id.slice(2),v=vals(k,curModel(k));
     if(t.type==='range'){v.dur=+t.value;const out=$('#'+t.id+'v');if(out)out.textContent=t.value+' s';renderEst(k)}else v[t.dataset.k]=t.value;
@@ -1307,6 +1322,7 @@ setInterval(()=>{for(const j of jobs)if(j.state==='running'||j.state==='queued')
 
 /* ---------- Avvio ---------- */
 for(const k of ['i2v','r2v','ext','swp']){$('#'+k+'-prompt').value=F[k].prompt||'';renderClr(k)}
+for(const k of ['i2v','ext'])$('#'+k+'-neg').value=F[k].neg||'';
 renderI2V();renderR2V();renderExt();renderSwp();renderMode();renderMon();
 for(const k of ['i2v','r2v','ext']){renderModels(k);renderOpts(k)}
 renderJobs();renderResults();renderGallery();refreshKeyUI();
