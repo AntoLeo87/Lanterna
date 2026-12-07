@@ -218,7 +218,9 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
 .tile .num{top:8px;bottom:auto}
 .pickfoot{position:sticky;bottom:0;z-index:2;margin-top:8px;padding:18px 0 calc(10px + var(--sb));background:linear-gradient(rgba(40,19,26,0),var(--s1) 32%)}
 .pickfoot .go{width:100%}
-.galbar{margin:-6px 0 18px}
+.galbar{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 18px}
+.ideas{flex-wrap:wrap;overflow:visible;margin-top:10px}
+.ideas .chip{height:40px;padding:0 14px}
 .mon{padding:14px}
 .strip{display:flex;gap:3px;height:36px;margin:0 0 14px;border-radius:10px;overflow:hidden}
 .strip span{flex:var(--g,1) 1 0;min-width:22px;display:grid;place-items:center;background:rgba(207,232,255,.12);color:var(--lume);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;transition:flex-grow .3s}
@@ -322,6 +324,24 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
   <div class="act"><div class="bar"><div class="est" id="swp-est"></div><button class="go" data-act="go" data-kind="swp">Scambia volto</button></div></div>
 </section>
 
+<section class="view" id="v-snd">
+  <h1>Aggiungi audio</h1>
+  <p class="lead">Scegli un video e fai creare i suoni: ambiente, effetti e musica, a tempo con quello che succede.</p>
+  <div class="keycard" data-keycard hidden></div>
+  <div class="stage empty" id="snd-stage"></div>
+  <div class="linkrow" id="snd-link" hidden><div class="keyrow"><input class="in" id="snd-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/video.mp4" aria-label="Link del video"><button class="small" data-act="link-use" data-k="snd">Usa</button></div></div>
+  <p class="hint" id="snd-info"></p>
+  <p class="warn" id="snd-warn" hidden></p>
+  <div class="field"><div class="fhead"><label class="flabel" for="snd-prompt">Che suoni vuoi</label><button class="clr" id="snd-clr" data-act="prompt-clr" data-for="snd-prompt" hidden></button></div><textarea class="short" id="snd-prompt" data-kind="snd" maxlength="200" placeholder="Es. light rain, footsteps on gravel, distant thunder"></textarea><p class="hint">In inglese funziona meglio: tocca un’idea per aggiungerla. Se lo lasci vuoto, i suoni li sceglie il modello.</p><div class="chips ideas" role="group" aria-label="Idee per i suoni"><button class="chip" data-act="idea" data-for="snd-prompt" data-t="rain" aria-pressed="false">Pioggia</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="wind" aria-pressed="false">Vento</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="footsteps" aria-pressed="false">Passi</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="ocean waves" aria-pressed="false">Mare</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="city traffic" aria-pressed="false">Traffico</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="crowd chatter" aria-pressed="false">Folla</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="birds chirping" aria-pressed="false">Uccelli</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="crackling fire" aria-pressed="false">Fuoco</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="applause" aria-pressed="false">Applausi</button><button class="chip" data-act="idea" data-for="snd-prompt" data-t="laughter" aria-pressed="false">Risate</button></div></div>
+  <div class="field" id="snd-music-field" hidden><div class="fhead"><label class="flabel" for="snd-music">Musica di sottofondo</label><button class="clr" id="snd-music-clr" data-act="prompt-clr" data-for="snd-music" hidden></button></div><textarea class="short" id="snd-music" data-kind="snd" data-field="music" maxlength="200" placeholder="Es. soft romantic piano"></textarea><p class="hint">Kling Audio aggiunge sempre una musica: se lasci vuoto la sceglie in base alla scena. Se non la vuoi, usa Mirelo o MMAudio.</p><div class="chips ideas" role="group" aria-label="Idee per la musica"><button class="chip" data-act="idea" data-for="snd-music" data-t="romantic piano" aria-pressed="false">Romantica</button><button class="chip" data-act="idea" data-for="snd-music" data-t="epic orchestral music" aria-pressed="false">Epica</button><button class="chip" data-act="idea" data-for="snd-music" data-t="upbeat happy music" aria-pressed="false">Allegra</button><button class="chip" data-act="idea" data-for="snd-music" data-t="tense suspense music" aria-pressed="false">Suspense</button><button class="chip" data-act="idea" data-for="snd-music" data-t="calm ambient music" aria-pressed="false">Rilassante</button><button class="chip" data-act="idea" data-for="snd-music" data-t="action movie drums" aria-pressed="false">Azione</button></div></div>
+  <div class="field" id="snd-neg-field"><div class="fhead" id="snd-neg-head"><label class="flabel" for="snd-neg">Da evitare (facoltativo)</label><button class="clr" id="snd-neg-clr" data-act="prompt-clr" data-for="snd-neg" hidden></button></div><textarea class="short" id="snd-neg" data-kind="snd" data-field="neg" maxlength="500" placeholder="Es. music, talking, static noise"></textarea><p class="hint" id="snd-neg-hint" hidden></p></div>
+  <div class="field"><span class="flabel" id="snd-ml">Modello</span><div class="models" id="snd-models" role="radiogroup" aria-labelledby="snd-ml"></div></div>
+  <div class="opts" id="snd-opts"></div>
+  <div class="jobs" id="snd-jobs"></div>
+  <div id="snd-results"></div>
+  <div class="act"><div class="bar"><div class="est" id="snd-est"></div><button class="go" data-act="go" data-kind="snd">Aggiungi audio</button></div></div>
+</section>
+
 <section class="view" id="v-mon">
   <h1>Montaggio</h1>
   <p class="lead">Metti in fila i tuoi video e uniscili in uno solo.</p>
@@ -337,7 +357,7 @@ dialog::backdrop{background:rgba(8,2,4,.72)}
 <section class="view" id="v-gal">
   <h1>Galleria</h1>
   <p class="lead">I video e le foto creati da questo browser. I file restano su fal.ai: salva sul telefono quelli che vuoi tenere.</p>
-  <div class="galbar"><button class="small" id="gal-mon" data-act="tab" data-v="mon">Crea un montaggio</button></div>
+  <div class="galbar"><button class="small" id="gal-mon" data-act="tab" data-v="mon">Crea un montaggio</button><button class="small" id="gal-snd" data-act="tab" data-v="snd">Aggiungi audio</button></div>
   <div class="jobs" id="gal-jobs"></div>
   <div class="empty-g" id="gal-empty"><p>Ancora niente qui.</p><button class="small primary" data-act="tab" data-v="i2v">Anima una foto</button></div>
   <div class="grid" id="gal-grid"></div>
@@ -394,7 +414,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const store={get(k,d){try{const v=localStorage.getItem('lanterna.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lanterna.'+k,JSON.stringify(v))}catch(e){}}};
-const money=n=>Number.isFinite(n)&&n>0?'$'+n.toFixed(2):'—';
+const money=n=>!Number.isFinite(n)||n<=0?'—':n<0.01?'meno di $0.01':n<0.1?'$'+(+n.toFixed(3)):'$'+n.toFixed(2);
 const clock=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const secs=d=>d==null?'':(+d).toLocaleString('it-IT',{maximumFractionDigits:1})+' s';
 const isHttps=u=>/^https:\/\//i.test(u||'');
@@ -412,6 +432,7 @@ const I={
   redo:sv('<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>'),
   undo:sv('<path d="M4 12a8 8 0 1 0 2.34-5.66"/><path d="M4 4v5h5"/>'),
   up:sv('<path d="m6 15 6-6 6 6"/>'),
+  sound:sv('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>'),
   down:sv('<path d="m6 9 6 6 6-6"/>'),
   mon:sv('<rect x="2.5" y="7" width="5.5" height="10" rx="1.5"/><rect x="9.25" y="7" width="5.5" height="10" rx="1.5"/><rect x="16" y="7" width="5.5" height="10" rx="1.5"/>'),
   slide:sv('<rect x="6" y="14" width="52" height="36" rx="5"/><rect x="14" y="20.5" width="36" height="23" rx="2.5" opacity=".55"/><path d="m16 41 9-8 6 5 6-6 11 9"/><circle cx="26" cy="27.5" r="2.6"/>','0 0 64 64',2.2),
@@ -527,11 +548,28 @@ const swpModel=()=>(F.swp.target==='video'?SWP_V:SWP_I)[S.swp.face2?1:0];
 const CHAIN=I2V.map(m=>({...m,id:'c-'+m.id,chain:m,opt:{...m.opt,end:false},blurb:m.blurb.replace(/ Accetta un fotogramma finale\./,'')}));
 const STEP={frame:'estraggo l’ultimo fotogramma',clip:'creo il seguito',merge:'unisco i video'};
 const AR={auto:'Auto',adaptive:'Auto','16:9':'16:9 orizzontale','9:16':'9:16 verticale','1:1':'1:1 quadrato'};
+// Audio: crea i suoni per un video che hai già (schemi e prezzi verificati su fal.ai, dicembre 2026).
+const SND=[
+  {id:'klingv2a',name:'Kling Audio',ep:'fal-ai/kling-video/video-to-audio',rate:'$0.035 a video',best:true,music:true,
+   blurb:'Effetti sonori e musica di sottofondo, ognuno con la sua descrizione. Video da 3 a 20 s.',
+   src:{min:3,max:20,mb:100},opt:{asmr:{def:false}},price:()=>0.035,
+   // Senza testo fal userebbe i suoi esempi ("corsa d'auto"): mando sempre una descrizione.
+   build:o=>({video_url:o.video,sound_effect_prompt:(o.prompt||'realistic sound effects that match the action on screen').slice(0,200),background_music_prompt:(o.music||'subtle background music that fits the mood of the scene').slice(0,200),asmr_mode:o.asmr})},
+  {id:'mirelo2',name:'Mirelo SFX 2.0',ep:'mirelo-ai/sfx2.0/video-to-video',rate:'$0.015/s',
+   blurb:'Tiene le voci già presenti nel video, unico tra questi. Suoni molto curati.',
+   src:{min:1,max:600},opt:{speech:{def:true},neg:true},price:o=>o.srcDur?0.015*o.srcDur:NaN,
+   build:o=>({video_url:o.video,text_prompt:o.prompt||undefined,negative_prompt:o.neg,preserve_speech:o.speech,duration:o.srcDur?Math.ceil(o.srcDur):undefined,num_samples:1})},
+  {id:'mmaudio',name:'MMAudio V2',ep:'fal-ai/mmaudio-v2',rate:'$0.001/s',
+   blurb:'Il più economico: ambiente ed effetti per video fino a 30 s.',
+   src:{min:1,max:30},opt:{neg:true},price:o=>o.srcDur?0.001*o.srcDur:NaN,
+   build:o=>({video_url:o.video,prompt:o.prompt||'realistic sounds that match the video',negative_prompt:o.neg,duration:o.srcDur?Math.min(30,Math.max(1,+o.srcDur.toFixed(2))):undefined})},
+];
+
 // Montaggio: unisce le clip nell'ordine scelto (fal: $0 per secondo di calcolo).
 const MON={id:'concat',name:'Montaggio',ep:'fal-ai/ffmpeg-api/merge-videos',opt:{},price:()=>0,
   build:o=>({video_urls:o.clips,resolution_aspect_ratio_video_index:0})};
 const MAXC=20;
-const KIND={i2v:'Da immagine',r2v:'Da riferimenti',ext:'Estensione',swp:'Scambio volto',mon:'Montaggio'};
+const KIND={i2v:'Da immagine',r2v:'Da riferimenti',ext:'Estensione',swp:'Scambio volto',mon:'Montaggio',snd:'Audio aggiunto'};
 const kindOf=h=>h.kind==='mon'&&h.o?.clips?.length?h.o.clips.length+' clip unite':KIND[h.kind]||'';
 
 /* ---------- Stato ---------- */
@@ -548,10 +586,12 @@ for(const j of jobs){delete j.busy;if(typeof j.thumb==='string'&&!isHttps(j.thum
   if(j.state==='upload'){j.state='error';j.ready=false;j.err='Caricamento interrotto: genera di nuovo.'}
   else if(j.state==='submit'){j.state='error';j.err=UNCLEAR}}
 const F=store.get('forms',{})||{};
-for(const k of ['i2v','r2v','ext','swp'])F[k]={prompt:'',vals:{},...(F[k]||{})};
-for(const k of ['i2v','ext'])if(typeof F[k].neg!=='string'){const vs=Object.values(F[k].vals||{});F[k].neg=String((vs.find(v=>v&&v.neg)||{}).neg||'')}
+for(const k of ['i2v','r2v','ext','swp','snd'])F[k]={prompt:'',vals:{},...(F[k]||{})};
+if(typeof F.snd.music!=='string')F.snd.music='';
+for(const k of ['i2v','ext','snd'])if(typeof F[k].neg!=='string'){const vs=Object.values(F[k].vals||{});F[k].neg=String((vs.find(v=>v&&v.neg)||{}).neg||'')}
 F.i2v.model??='kling3';F.r2v.model??='klingo3';F.ext.model??='grokx';F.ext.chain??='c-kling3';F.ext.mode??='native';F.ext.merge??=true;F.swp.target??='image';F.swp.what??='face';F.swp.g1??='male';F.swp.g2??='female';
-const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,face2:null,img:null,video:null,people:[]},mon:{clips:[]}};
+const S={i2v:{image:null,end:null},r2v:{refs:[]},ext:{src:null},swp:{face:null,face2:null,img:null,video:null,people:[]},mon:{clips:[]},snd:{src:null}};
+const vidOf=k=>k==='swp'?S.swp.video:k==='snd'?S.snd.src:S.ext.src;
 // Le clip del montaggio già su fal.ai restano salvate tra una visita e l'altra; quelle solo sul telefono no.
 F.mon={...(F.mon||{})};
 S.mon.clips=(Array.isArray(F.mon.clips)?F.mon.clips:[]).filter(c=>c&&isHttps(c.url)).slice(0,MAXC)
@@ -564,19 +604,21 @@ let fT=0;const saveForms=()=>{clearTimeout(fT);fT=setTimeout(()=>{fT=0;store.set
 const flushForms=()=>{if(fT){clearTimeout(fT);fT=0;store.set('forms',F)}};
 addEventListener('pagehide',flushForms);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushForms()});
 
-const LISTS={i2v:I2V,r2v:R2V};
+const LISTS={i2v:I2V,r2v:R2V,snd:SND};
 const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?(F.swp.what==='person'?[RECAST]:[swpModel()]):LISTS[k];
 function curModel(k){const l=curList(k),id=k==='ext'&&F.ext.mode==='chain'?F.ext.chain:F[k].model;return l.find(m=>m.id===id)||l[0]}
 const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V,RECAST]:k==='mon'?[MON]:LISTS[k]||[]).find(m=>m.id===id);
 function vals(k,m){
   const o=m.opt;let v=F[k].vals[m.id];
-  if(!v)v=F[k].vals[m.id]={dur:o.dur?.def,res:o.res?.def,ar:o.ar?.def,audio:o.audio?.def,mode:o.mode?.def,realism:o.realism?.def,neg:'',seed:''};
+  if(!v)v=F[k].vals[m.id]={dur:o.dur?.def,res:o.res?.def,ar:o.ar?.def,audio:o.audio?.def,mode:o.mode?.def,realism:o.realism?.def,asmr:o.asmr?.def,speech:o.speech?.def,neg:'',seed:''};
   if(o.dur){if(o.dur.list){if(!o.dur.list.includes(+v.dur))v.dur=o.dur.def}else v.dur=Math.min(o.dur.max,Math.max(o.dur.min,Math.round(+v.dur)||o.dur.def))}
   if(o.res&&!o.res.list.includes(v.res))v.res=o.res.def;
   if(o.ar&&!o.ar.list.includes(v.ar))v.ar=o.ar.def;
   if(o.mode&&!o.mode.list.includes(v.mode))v.mode=o.mode.def;
   if(o.audio&&typeof v.audio!=='boolean')v.audio=o.audio.def;
   if(o.realism&&typeof v.realism!=='boolean')v.realism=o.realism.def;
+  if(o.asmr&&typeof v.asmr!=='boolean')v.asmr=o.asmr.def;
+  if(o.speech&&typeof v.speech!=='boolean')v.speech=o.speech.def;
   return v;
 }
 const convertRefs=(t,m,n)=>t.replace(/@(\d{1,2})(?!\d)/g,(all,d)=>(+d>=1&&+d<=n)?m.tok(+d):all);
@@ -731,10 +773,10 @@ function probe(url){
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3400)}
 function need(m,sel){toast(m);const el=$(sel);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});if(el.tagName==='TEXTAREA')setTimeout(()=>el.focus({preventScroll:true}),350)}
 function flash(k){const st=$('#'+k+'-stage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');clearTimeout(st._f);st._f=setTimeout(()=>st.classList.remove('flash'),1400)}
-const H={'#immagine':'i2v','#riferimenti':'r2v','#estendi':'ext','#volti':'swp','#galleria':'gal','#montaggio':'mon'};
+const H={'#immagine':'i2v','#riferimenti':'r2v','#estendi':'ext','#volti':'swp','#galleria':'gal','#montaggio':'mon','#audio':'snd'};
 function show(v){
   for(const s of $$('.view'))s.classList.toggle('on',s.id==='v-'+v);
-  const tab=v==='mon'?'gal':v;
+  const tab=v==='mon'||v==='snd'?'gal':v;
   for(const b of $$('.tabs button'))b.setAttribute('aria-current',b.dataset.v===tab?'page':'false');
   const hash=Object.keys(H).find(k=>H[k]===v);if(hash&&location.hash!==hash){try{history.replaceState(null,'',hash)}catch(e){}}
   window.scrollTo(0,0);
@@ -758,6 +800,8 @@ function optsHTML(k){
   if(o.mode)h+=chips('mode','Dove aggiungere',o.mode.list,v.mode,x=>x==='end'?'Alla fine':'All’inizio');
   if(o.audio)h+=`<label class="tg"><span>Audio generato</span><input type="checkbox" data-k="audio"${v.audio?' checked':''}></label>`;
   if(o.realism)h+=`<label class="tg"><span>Più realismo (pelle e luci)</span><input type="checkbox" data-k="realism"${v.realism?' checked':''}></label>`;
+  if(o.speech)h+=`<label class="tg"><span>Tieni le voci del video</span><input type="checkbox" data-k="speech"${v.speech?' checked':''}></label>`;
+  if(o.asmr)h+=`<label class="tg"><span>Suoni ravvicinati e dettagliati (ASMR)</span><input type="checkbox" data-k="asmr"${v.asmr?' checked':''}></label>`;
   if(k==='ext'&&m.chain)h+=`<label class="tg"><span>Unisci al video di partenza</span><input type="checkbox" data-k="merge"${F.ext.merge?' checked':''}></label>`;
   if(o.seed){
     h+='<details class="more"><summary>Altre opzioni</summary>';
@@ -766,7 +810,7 @@ function optsHTML(k){
   }
   return h||'<p class="hint" style="margin:0">Nessuna opzione da scegliere per questo modello.</p>';
 }
-function renderOpts(k){const box=$('#'+k+'-opts');if(box){box.innerHTML=optsHTML(k);if(k==='swp')box.hidden=!Object.keys(curModel(k).opt).length}renderEst(k);renderNeg(k)}
+function renderOpts(k){const box=$('#'+k+'-opts');if(box){box.innerHTML=optsHTML(k);if(k==='swp'||k==='snd')box.hidden=!Object.keys(curModel(k).opt).filter(x=>x!=='neg').length}renderEst(k);renderNeg(k)}
 const andList=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0]||'';
 // "Da evitare" si mostra solo con i modelli che lo accettano; con gli altri resta una riga che dice quali scegliere.
 function renderNeg(k){
@@ -778,7 +822,7 @@ function renderNeg(k){
 }
 function renderEst(k){
   const m=curModel(k),v=vals(k,m);
-  const p=m.price({...v,dur:+v.dur||0,n:Math.max(1,S.r2v.refs.length),end:!!S.i2v.end,srcDur:(k==='swp'?S.swp.video?.dur:S.ext.src?.dur)||0});
+  const p=m.price({...v,dur:+v.dur||0,n:Math.max(1,S.r2v.refs.length),end:!!S.i2v.end,srcDur:vidOf(k)?.dur||0});
   $('#'+k+'-est').innerHTML=Number.isFinite(p)?`<span>Costo stimato</span><b>${money(p)}</b>`:'<span>Costo</span><b>vedi fal.ai</b>';
 }
 function renderI2V(){
@@ -845,9 +889,29 @@ function renderSwp(){
   const w=$('#swp-face-warn');w.hidden=!(two&&F.swp.g1===F.swp.g2);w.textContent='Con due volti dello stesso genere il modello non sa chi è chi: potrebbe scambiarli tra loro.';
   renderModels('swp');renderOpts('swp');
 }
+const renderVid=k=>({swp:renderSwp,snd:renderSnd,ext:renderExt})[k]();
 function setVid(k,s){
-  if(k==='swp'){S.swp.video=s;renderSwp()}else{S.ext.src=s;renderExt()}
-  if(!s.dur)probe(s.preview).then(d=>{const cur=k==='swp'?S.swp.video:S.ext.src;if(d&&cur===s){s.dur=d;if(s.h){s.h.dur=d;saveHist()}k==='swp'?renderSwp():renderExt()}});
+  if(k==='swp')S.swp.video=s;else if(k==='snd')S.snd.src=s;else S.ext.src=s;
+  renderVid(k);
+  if(!s.dur)probe(s.preview).then(d=>{if(d&&vidOf(k)===s){s.dur=d;if(s.h){s.h.dur=d;saveHist()}renderVid(k)}});
+}
+function renderSnd(){
+  const s=S.snd.src,st=$('#snd-stage');
+  st.classList.toggle('empty',!s);st.classList.toggle('lit',!!s);
+  st.innerHTML=s?`<video src="${esc(vsrc(s.preview))}" controls playsinline preload="metadata"></video><div class="stage-acts"><button class="pill ic" data-act="snd-clear" aria-label="Rimuovi il video">${I.x}</button></div>`
+    :`<div class="pick">${I.sound}<strong>Scegli il video</strong><span>Dalla galleria, dal telefono o da un link.</span><div class="srcbtns"><button class="small" data-act="src-gal" data-k="snd">Dalla galleria</button><button class="small" data-act="src-file" data-k="snd">Dal telefono</button><button class="small" data-act="src-link" data-k="snd">Da link</button></div></div>`;
+  $('#snd-info').textContent=s?[s.name||'Video',s.dur?'durata '+secs(s.dur):'',s.size?(s.size/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':''].filter(Boolean).join(', '):'';
+  renderSndFields();
+}
+// Parti che cambiano con il modello: musica (solo Kling), limiti sul video, costo.
+function renderSndFields(){
+  const s=S.snd.src,m=curModel('snd'),w=$('#snd-warn');let t='';
+  $('#snd-music-field').hidden=!m.music;
+  if(s&&m.src){
+    if(s.dur&&(s.dur<m.src.min||s.dur>m.src.max))t=`${m.name} accetta video da ${secs(m.src.min)} a ${secs(m.src.max)}: scegli un altro modello.`;
+    else if(m.src.mb&&s.size>m.src.mb*1e6)t=`${m.name} accetta video fino a ${m.src.mb} MB.`;
+  }
+  w.hidden=!t;w.textContent=t;renderEst('snd');
 }
 function renderExtWarn(){
   const s=S.ext.src,m=curModel('ext'),w=$('#ext-warn');let t='';
@@ -866,6 +930,9 @@ function renderMode(){
 // Il testo cancellato resta recuperabile finché non scrivi di nuovo nel campo.
 const undoP={};
 const fid=x=>x.includes('-')?x:x+'-prompt';
+const parts=t=>t.split(',').map(x=>x.trim()).filter(Boolean);
+// Le idee sono interruttori: accese quando la loro parola è già nel testo.
+function syncIdeas(id){const ta=$('#'+id);if(!ta)return;const p=parts(ta.value).map(x=>x.toLowerCase());for(const c of $$(`[data-act="idea"][data-for="${id}"]`))c.setAttribute('aria-pressed',String(p.includes(c.dataset.t.toLowerCase())))}
 function renderClr(x){
   const id=fid(x),ta=$('#'+id),b=$(`[data-act="prompt-clr"][data-for="${id}"]`);if(!ta||!b)return;
   if(ta.value)delete undoP[id];
@@ -873,6 +940,7 @@ function renderClr(x){
   b.hidden=ta.hidden||(!ta.value&&!undo);
   b.innerHTML=undo?I.undo+'Ripristina':I.x+'Cancella';
   b.setAttribute('aria-label',undo?'Ripristina il testo cancellato':'Cancella il testo');
+  syncIdeas(id);
 }
 function clearPrompt(id){
   const ta=$('#'+id),[k,f]=id.split('-');if(!ta)return;
@@ -997,7 +1065,7 @@ function jobCard(j){
 }
 function renderJobs(){
   const block=js=>js.length?`<h2>${js.some(j=>j.state!=='error')?'In lavorazione':'Non riuscito'}</h2>`+js.map(jobCard).join(''):'';
-  for(const k of ['i2v','r2v','ext','swp','mon'])$('#'+k+'-jobs').innerHTML=block(jobs.filter(j=>j.kind===k));
+  for(const k of ['i2v','r2v','ext','swp','mon','snd'])$('#'+k+'-jobs').innerHTML=block(jobs.filter(j=>j.kind===k));
   $('#gal-jobs').innerHTML=block(jobs);
   const n=jobs.filter(j=>j.state!=='error').length,b=$('#badge');b.hidden=!n;b.textContent=n;
 }
@@ -1010,7 +1078,7 @@ function resultCard(h){
 }
 const sig={};
 function renderResults(force){
-  for(const k of ['i2v','r2v','ext','swp','mon']){
+  for(const k of ['i2v','r2v','ext','swp','mon','snd']){
     const last=hist.filter(h=>h.kind===k).slice(0,2),s=last.map(h=>h.id+(h.needsMerge?'m':'')+(h.mergeMaybe?'q':'')).join();
     if(!force&&sig[k]===s)continue;sig[k]=s;
     $('#'+k+'-results').innerHTML=last.length?`<h2>${{swp:'Ultimi risultati',mon:'Ultimi montaggi'}[k]||'Ultimi video'}</h2><div class="results">${last.map(resultCard).join('')}</div>`:'';
@@ -1060,8 +1128,9 @@ async function pollJob(j){
       if(st.error)throw new FalErr(falMsg(0,{detail:st.error}),0,'model');
       let res;try{res=await falResult(j.req)}catch(e){if(e.kind!=='api'&&soft(e))return;throw e}
       const step=j.steps[j.si];
-      const out=step==='frame'?res?.images?.[0]?.url:(res?.video?.url||res?.image?.url);
-      const media=step!=='frame'&&!res?.video?.url&&res?.image?.url?'image':'video';
+      const vid=Array.isArray(res?.video)?res.video[0]:res?.video;
+      const out=step==='frame'?res?.images?.[0]?.url:(vid?.url||res?.image?.url);
+      const media=step!=='frame'&&!vid?.url&&res?.image?.url?'image':'video';
       if(!isHttps(out))throw new FalErr('Il modello non ha restituito un file.',0,'bad');
       j.ctx[step]=out;j.si++;
       if(j.si<j.steps.length)await runStep(j);else finish(j,out,null,media);
@@ -1102,6 +1171,9 @@ async function go(k,btn){
   if(k==='i2v'&&!S.i2v.image)return need('Scegli prima una foto.','#i2v-stage');
   if(k==='r2v'){if(!S.r2v.refs.length)return need('Aggiungi almeno un’immagine di riferimento.','#r2v-stage');if(S.r2v.refs.length>m.max)return need(`${m.name} usa al massimo ${m.max} immagini: rimuovine qualcuna.`,'#r2v-stage')}
   if(k==='ext'&&!S.ext.src)return need('Scegli il video da estendere.','#ext-stage');
+  if(k==='snd'){const s=S.snd.src;if(!s)return need('Scegli il video a cui aggiungere l’audio.','#snd-stage');
+    if(s.dur&&(s.dur<m.src.min||s.dur>m.src.max))return need(`${m.name} accetta video da ${secs(m.src.min)} a ${secs(m.src.max)}: scegli un altro modello.`,'#snd-stage');
+    if(m.src.mb&&s.size>m.src.mb*1e6)return need(`${m.name} accetta video fino a ${m.src.mb} MB.`,'#snd-stage')}
   if(k==='swp'&&F.swp.what==='person'){const sv=S.swp.video;if(!sv)return need('Scegli il video da rifare.','#swp-stage');if(!S.swp.people.length)return need('Aggiungi almeno una foto della nuova persona.','#swp-people');if(sv.dur&&(sv.dur<5||sv.dur>30))return need('Il video deve durare da 5 a 30 secondi.','#swp-stage')}
   else if(k==='swp'){const vid=F.swp.target==='video';if(!(vid?S.swp.video:S.swp.img))return need(vid?'Scegli il video in cui cambiare il volto.':'Scegli la foto in cui cambiare il volto.','#swp-stage');if(!S.swp.face)return need('Scegli il volto da mettere.','#swp-face')}
   if((m.chain?m.chain.np:m.np)&&!prompt)return need('Scrivi cosa deve succedere nel video.','#'+k+'-prompt');
@@ -1110,10 +1182,11 @@ async function go(k,btn){
   const neg=m.opt.neg&&F[k].neg?F[k].neg.trim():'';
   const o={...v,dur:v.dur!=null?+v.dur:undefined,neg:neg||undefined,seed:/^\d+$/.test(seed)?+seed:undefined,prompt,rawPrompt:prompt};
   if(k==='r2v')o.prompt=convertRefs(prompt,m,S.r2v.refs.length);
+  if(k==='snd'&&m.music)o.music=F.snd.music.trim()||undefined;
   const chain=k==='ext'&&m.chain;
   const j={id:uid(),kind:k,modelId:m.id,modelName:chain?m.name+', dall’ultimo fotogramma':m.name,o,state:'upload',prog:0,created:Date.now(),ctx:{},si:0,
     steps:chain?(F.ext.merge?['frame','clip','merge']:['frame','clip']):['main'],
-    est:m.price({...o,n:S.r2v.refs.length,end:k==='i2v'&&!!S.i2v.end,srcDur:(k==='swp'?S.swp.video?.dur:S.ext.src?.dur)||0}),
+    est:m.price({...o,n:S.r2v.refs.length,end:k==='i2v'&&!!S.i2v.end,srcDur:vidOf(k)?.dur||0}),
     thumb:k==='i2v'?S.i2v.image.preview:k==='r2v'?S.r2v.refs[0].preview:k==='swp'?(F.swp.what==='person'?S.swp.people[0].preview:S.swp.face.preview):null};
   jobs.unshift(j);saveJobs();renderJobs();flash(k);
   setTimeout(()=>$('#'+k+'-jobs .job')?.scrollIntoView({behavior:'smooth',block:'center'}),900);
@@ -1124,6 +1197,7 @@ async function go(k,btn){
     if(k==='swp'&&F.swp.what==='person'){const pp=S.swp.people,n=pp.length+1;let d=0;o.what='person';o.media='video';o.refs=await Promise.all(pp.map(r=>ensureUrl(r).then(u=>{prog(++d/n);return u})));o.video=await ensureUrl(S.swp.video,p=>prog((n-1+p)/n));o.srcDur=S.swp.video.dur||null;j.thumb=o.refs[0]}
     else if(k==='swp'){const vid=F.swp.target==='video',t=vid?S.swp.video:S.swp.img;o.media=vid?'video':'image';const n=S.swp.face2?3:2;o.face=await ensureUrl(S.swp.face,p=>prog(p/n));if(S.swp.face2){o.face2=await ensureUrl(S.swp.face2,p=>prog((1+p)/n));o.g1=F.swp.g1;o.g2=F.swp.g2}o.target=await ensureUrl(t,p=>prog((n-1+p)/n));j.thumb=o.face;if(vid)o.srcDur=t.dur||null}
     if(k==='ext'){const s=S.ext.src;o.video=await ensureUrl(s,prog);o.srcDur=s.dur||null;o.parent=s.fromId||null;if(m.opt.mode)o.mode=v.mode}
+    if(k==='snd'){const s=S.snd.src;o.video=await ensureUrl(s,prog);o.srcDur=s.dur||null;o.parent=s.fromId||null}
     j.ready=true;
     await runStep(j);
   }catch(e){fail(j,e)}
@@ -1167,7 +1241,7 @@ function openView(h){
   if(img){v.removeAttribute('src');pic.src=h.url}else{pic.removeAttribute('src');v.src=vsrc(h.url);v.onloadedmetadata=()=>{if(!h.dur&&Number.isFinite(v.duration)){h.dur=v.duration;saveHist();meta()}}}
   $('#view-prompt').textContent=(h.prompt||'Senza testo')+(h.o?.neg?'\nDa evitare: '+h.o.neg:'');
   const meta=()=>{$('#view-meta').textContent=[kindOf(h),when(h.created),h.dur?'durata '+secs(h.dur):'',h.est?'costo stimato '+money(h.est):''].filter(Boolean).join(', ')};meta();
-  $('#view-acts').innerHTML=`<button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button>${img?`<button class="small" data-act="animate" data-id="${esc(h.id)}">${I.film}Anima</button>`:`<button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button><button class="small" data-act="to-mon" data-id="${esc(h.id)}">${I.mon}Al montaggio</button>`}${h.o&&findModel(h.kind,h.modelId)?`<button class="small" data-act="reuse" data-id="${esc(h.id)}">${I.redo}Riusa</button>`:''}<button class="small" data-act="copy" data-id="${esc(h.id)}">${I.link}Copia link</button><button class="small danger" data-act="del" data-id="${esc(h.id)}">${I.trash}Elimina</button>`;
+  $('#view-acts').innerHTML=`<button class="small primary" data-act="save" data-id="${esc(h.id)}">${I.save}Salva</button>${img?`<button class="small" data-act="animate" data-id="${esc(h.id)}">${I.film}Anima</button>`:`<button class="small" data-act="extend" data-id="${esc(h.id)}">${I.ext}Estendi</button><button class="small" data-act="to-mon" data-id="${esc(h.id)}">${I.mon}Al montaggio</button><button class="small" data-act="to-snd" data-id="${esc(h.id)}">${I.sound}Aggiungi audio</button>`}${h.o&&findModel(h.kind,h.modelId)?`<button class="small" data-act="reuse" data-id="${esc(h.id)}">${I.redo}Riusa</button>`:''}<button class="small" data-act="copy" data-id="${esc(h.id)}">${I.link}Copia link</button><button class="small danger" data-act="del" data-id="${esc(h.id)}">${I.trash}Elimina</button>`;
   $('#dlg-view').showModal();
 }
 function reuse(h){
@@ -1186,14 +1260,15 @@ function reuse(h){
     if(vid)S.swp.video=h.o.target?{url:h.o.target,preview:h.o.target,name:'Video di partenza',dur:h.o.srcDur||null}:null;else S.swp.img=h.o.target?{url:h.o.target,preview:h.o.target}:null;
     saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
   }
+  if(k==='snd'){if(h.o.video)S.snd.src={url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null};F.snd.music=h.o.music||'';$('#snd-music').value=F.snd.music;delete undoP['snd-music']}
   if(k==='ext'){if(m.chain){F.ext.mode='chain';F.ext.chain=m.id}else{F.ext.mode='native';F.ext.model=m.id}if(h.o.video)S.ext.src={url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null}}
   else F[k].model=m.id;
-  const v=vals(k,m);for(const key of ['dur','res','ar','audio','mode'])if(h.o[key]!==undefined)v[key]=h.o[key];v.seed=h.o.seed??'';
+  const v=vals(k,m);for(const key of ['dur','res','ar','audio','mode','asmr','speech'])if(h.o[key]!==undefined)v[key]=h.o[key];v.seed=h.o.seed??'';
   if($('#'+k+'-neg')){F[k].neg=h.o.neg||'';$('#'+k+'-neg').value=F[k].neg;delete undoP[k+'-neg']}
   if(k==='i2v'){S.i2v.image=h.o.image?{url:h.o.image,preview:h.o.image}:null;S.i2v.end=h.o.end?{url:h.o.end,preview:h.o.end}:null}
   if(k==='r2v')S.r2v.refs=(h.o.refs||[]).map(u=>({url:u,preview:u}));
   F[k].prompt=h.prompt||'';$('#'+k+'-prompt').value=F[k].prompt;delete undoP[k+'-prompt'];renderClr(k);saveForms();
-  renderMode();renderModels(k);renderOpts(k);({i2v:renderI2V,r2v:renderR2V,ext:renderExt})[k]();
+  renderMode();renderModels(k);renderOpts(k);({i2v:renderI2V,r2v:renderR2V,ext:renderExt,snd:renderSnd})[k]();if(k==='snd')renderClr('snd-music');
   $('#dlg-view').close();show(k);toast('Impostazioni caricate: modifica e genera di nuovo');
 }
 function openSettings(msg){
@@ -1268,6 +1343,12 @@ document.addEventListener('click',async e=>{
     case'link-use':{const k=el.dataset.k||'ext',u=$('#'+k+'-url').value.trim();if(!isHttps(u)){toast('Incolla un link che inizi con https://');break}
       $('#'+k+'-link').hidden=true;setVid(k,{url:u,preview:u,name:'Video da link'});break}
     case'ext-clear':S.ext.src=null;renderExt();break;
+    case'snd-clear':S.snd.src=null;renderSnd();break;
+    case'to-snd':if(h){if($('#dlg-view').open)$('#dlg-view').close();setExtSource(h,'snd')}break;
+    case'idea':{const id=el.dataset.for,ta=$('#'+id),[k,f]=id.split('-'),t=el.dataset.t,p=parts(ta.value),i=p.findIndex(x=>x.toLowerCase()===t.toLowerCase());
+      if(i>=0)p.splice(i,1);else p.push(t);
+      const next=p.join(', ');if(ta.maxLength>0&&next.length>ta.maxLength){toast('Il testo è già lungo: togli qualcosa prima di aggiungere.');break}
+      ta.value=next;F[k][f]=next;saveForms();renderClr(id);break}
     case'swp-target':F.swp.target=el.dataset.v;saveForms();renderSwp();break;
     case'swp-what':F.swp.what=el.dataset.v;saveForms();renderSwp();break;
     case'person-add':{const room=4-S.swp.people.length;if(room<=0)break;const fs=await pickFiles('image/*',true);if(!fs.length)break;
@@ -1299,7 +1380,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.type==='radio'&&t.name.endsWith('-model')){
     const k=t.name.split('-')[0];if(k==='ext'&&F.ext.mode==='chain')F.ext.chain=t.value;else F[k].model=t.value;
-    renderModels(k);renderOpts(k);if(k==='i2v')renderI2V();if(k==='r2v')renderR2V();if(k==='ext')renderExtWarn();saveForms();
+    renderModels(k);renderOpts(k);if(k==='i2v')renderI2V();if(k==='r2v')renderR2V();if(k==='ext')renderExtWarn();if(k==='snd')renderSndFields();saveForms();
   }else if(t.type==='checkbox'&&t.dataset.k){
     const k=t.closest('.view').id.slice(2);if(t.dataset.k==='merge')F.ext.merge=t.checked;else vals(k,curModel(k))[t.dataset.k]=t.checked;renderEst(k);saveForms();
   }
@@ -1314,17 +1395,18 @@ document.addEventListener('input',e=>{
   }
 });
 $('#dlg-view').addEventListener('close',()=>{const v=$('#view-video');v.pause();v.removeAttribute('src');v.load()});
-for(const k of ['ext','swp'])$('#'+k+'-url').addEventListener('keydown',e=>{if(e.key==='Enter')$('#'+k+'-link [data-act="link-use"]').click()});
+for(const k of ['ext','swp','snd'])$('#'+k+'-url').addEventListener('keydown',e=>{if(e.key==='Enter')$('#'+k+'-link [data-act="link-use"]').click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='Lanterna';pollAll()}});
 window.addEventListener('hashchange',()=>{const v=H[location.hash];if(v)show(v)});
 window.addEventListener('beforeunload',e=>{if(jobs.some(j=>j.state==='upload'||j.state==='submit')){e.preventDefault();e.returnValue=''}});
 setInterval(()=>{for(const j of jobs)if(j.state==='running'||j.state==='queued')liveText(j)},1000);
 
 /* ---------- Avvio ---------- */
-for(const k of ['i2v','r2v','ext','swp']){$('#'+k+'-prompt').value=F[k].prompt||'';renderClr(k)}
-for(const k of ['i2v','ext'])$('#'+k+'-neg').value=F[k].neg||'';
-renderI2V();renderR2V();renderExt();renderSwp();renderMode();renderMon();
-for(const k of ['i2v','r2v','ext']){renderModels(k);renderOpts(k)}
+for(const k of ['i2v','r2v','ext','swp','snd']){$('#'+k+'-prompt').value=F[k].prompt||'';renderClr(k)}
+$('#snd-music').value=F.snd.music;renderClr('snd-music');
+for(const k of ['i2v','ext','snd'])$('#'+k+'-neg').value=F[k].neg||'';
+renderI2V();renderR2V();renderExt();renderSwp();renderMode();renderMon();renderSnd();$('#gal-snd').innerHTML=I.sound+'Aggiungi audio';
+for(const k of ['i2v','r2v','ext','snd']){renderModels(k);renderOpts(k)}
 renderJobs();renderResults();renderGallery();refreshKeyUI();
 show(H[location.hash]||'i2v');
 checkServer();
