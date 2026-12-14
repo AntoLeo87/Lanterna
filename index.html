@@ -527,18 +527,33 @@ const EXT=[
   price:o=>(o.audio?0.15:0.10)*7,
   build:o=>({prompt:o.prompt,video_url:o.video,generate_audio:o.audio,negative_prompt:o.neg})},
 ];
-const SWP_I=[{id:'hm-img',name:'Face Swap foto',ep:'half-moon-ai/ai-face-swap/faceswapimage',rate:'prezzo su fal.ai',
-  blurb:'Sostituisce il viso nella foto e mantiene luce ed espressione.',opt:{},price:()=>NaN,
-  build:o=>({source_face_url:o.face,target_image_url:o.target})}];
-const SWP_V=[{id:'hm-vid',name:'Face Swap video',ep:'half-moon-ai/ai-face-swap/faceswapvideo',rate:'prezzo su fal.ai',
-  blurb:'Sostituisce il volto in ogni fotogramma e mantiene movimenti ed espressioni.',opt:{},price:()=>NaN,
-  build:o=>({source_face_url:o.face,target_video_url:o.target})}];
-SWP_I.push({id:'hm-img2',name:'Face Swap foto, due volti',ep:'half-moon-ai/ai-face-swap/faceswapimagemulti',rate:'prezzo su fal.ai',
-  blurb:'Due volti in una volta: ognuno va sulla persona dello stesso genere.',opt:{},price:()=>NaN,
-  build:o=>({source_face_url_1:o.face,source_gender_1:o.g1,source_face_url_2:o.face2,source_gender_2:o.g2,target_image_url:o.target})});
-SWP_V.push({id:'hm-vid2',name:'Face Swap video, due volti',ep:'half-moon-ai/ai-face-swap/faceswapvideomulti',rate:'prezzo su fal.ai',
-  blurb:'Due volti in una volta: ognuno va sulla persona dello stesso genere.',opt:{},price:()=>NaN,
-  build:o=>({source_face_url_1:o.face,source_gender_1:o.g1,source_face_url_2:o.face2,source_gender_2:o.g2,target_video_url:o.target})});
+// Scambio volti. I modelli half-moon-ai non sono più su fal.ai (dicembre 2026, chiamarli dà "non trovato"):
+// le foto passano a HY-WU Edit, i video a Recast Pro (prende viso e capelli dalle foto, tiene vestiti, movimenti e audio).
+const WHO={male:'man',female:'woman'};
+// Chi prende il posto di chi: per genere; con due volti dello stesso genere, da sinistra a destra.
+const swapTargets=o=>o.g1===o.g2?[WHO[o.g1]+' on the left',WHO[o.g2]+' on the right']:[WHO[o.g1],WHO[o.g2]];
+const hyPrompt=o=>{
+  if(!o.face2)return'Replace the face of the person in figure 1 with the face of the person in figure 2. Keep the hair, expression, pose, clothes, lighting and background of figure 1 unchanged.';
+  const[a,b]=swapTargets(o);
+  return`In figure 1, replace the face of the ${a} with the face from figure 2 and the face of the ${b} with the face from figure 3. Keep hair, expressions, poses, clothes, lighting and background of figure 1 unchanged.`;
+};
+const rpPrompt=o=>{if(!o.face2)return undefined;const[a,b]=swapTargets(o);return`Replace the ${a} with @Image1 and the ${b} with @Image2.`};
+// Dimensione del risultato: come la foto, al massimo 1,5 megapixel (il prezzo è a megapixel).
+const fitSize=d=>{if(!d||!d.w||!d.h)return undefined;const k=Math.min(1,Math.sqrt(1.5e6/(d.w*d.h))),r=x=>Math.max(256,Math.floor(x*k/16)*16);return{width:r(d.w),height:r(d.h)}};
+const HY={ep:'fal-ai/hy-wu-edit',rate:'$0.25 per megapixel',opt:{},
+  price:o=>{const z=fitSize(o.dims);return z?z.width*z.height/1e6*0.25:NaN},
+  build:o=>({prompt:hyPrompt(o),image_urls:[o.target,o.face,o.face2].filter(Boolean),image_size:o.size,num_images:1,enable_thinking:true,output_format:'jpeg'})};
+const RP_RATE={'480p':0.12,'720p':0.24,'1080p':0.48};
+const RP={ep:'fal-ai/recast-pro',rate:'$0.12–0.48/s',src:{min:5,max:45},opt:{res:{list:['480p','720p','1080p'],def:'720p'}},
+  price:o=>o.srcDur?o.srcDur*RP_RATE[o.res||'720p']:NaN,
+  build:o=>({video_url:o.target,reference_image_urls:[o.face,o.face2].filter(Boolean),prompt:rpPrompt(o),keep_original_outfit:true,resolution:o.res})};
+const SWP_I=[{...HY,id:'hy-img',name:'HY-WU Edit',blurb:'Mette il volto sulla persona della foto: capelli, espressione, vestiti e sfondo restano gli stessi.'},
+  {...HY,id:'hy-img2',name:'HY-WU Edit, due volti',blurb:'Due volti in una volta: ognuno va sulla persona dello stesso genere.'}];
+const SWP_V=[{...RP,id:'rp-vid',name:'Recast Pro',blurb:'Mette viso e capelli sulla persona del video: vestiti, movimenti, inquadrature e audio restano gli stessi. Video da 5 a 45 s.'},
+  {...RP,id:'rp-vid2',name:'Recast Pro, due volti',blurb:'Due persone in una volta: ognuna prende viso e capelli dalla sua foto. Video da 5 a 45 s.'}];
+// I video della galleria fatti con i vecchi modelli si possono ancora riusare.
+const SWP_OLD={'hm-img':'hy-img','hm-img2':'hy-img2','hm-vid':'rp-vid','hm-vid2':'rp-vid2'};
+const dimsOf=x=>x&&x.w&&x.h?{w:x.w,h:x.h}:null;
 const RECAST={id:'recast',name:'MiniMax H3 Max Recast',ep:'minimax/h3-max/recast',rate:'$0.23–0.32/s',max:4,
   blurb:'Rifà il video con le persone delle tue foto: movimenti, inquadrature, tagli e audio restano gli stessi.',
   opt:{res:{list:['768P','1080P'],def:'768P'},realism:{def:false}},
@@ -607,7 +622,7 @@ addEventListener('pagehide',flushForms);document.addEventListener('visibilitycha
 const LISTS={i2v:I2V,r2v:R2V,snd:SND};
 const curList=k=>k==='ext'?(F.ext.mode==='chain'?CHAIN:EXT):k==='swp'?(F.swp.what==='person'?[RECAST]:[swpModel()]):LISTS[k];
 function curModel(k){const l=curList(k),id=k==='ext'&&F.ext.mode==='chain'?F.ext.chain:F[k].model;return l.find(m=>m.id===id)||l[0]}
-const findModel=(k,id)=>(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V,RECAST]:k==='mon'?[MON]:LISTS[k]||[]).find(m=>m.id===id);
+const findModel=(k,id)=>{if(k==='swp'&&SWP_OLD[id])id=SWP_OLD[id];return(k==='ext'?[...EXT,...CHAIN]:k==='swp'?[...SWP_I,...SWP_V,RECAST]:k==='mon'?[MON]:LISTS[k]||[]).find(m=>m.id===id)};
 function vals(k,m){
   const o=m.opt;let v=F[k].vals[m.id];
   if(!v)v=F[k].vals[m.id]={dur:o.dur?.def,res:o.res?.def,ar:o.ar?.def,audio:o.audio?.def,mode:o.mode?.def,realism:o.realism?.def,asmr:o.asmr?.def,speech:o.speech?.def,neg:'',seed:''};
@@ -643,7 +658,7 @@ function falMsg(status,data,text){
   if(status===401||status===403)return MODE==='server'?'fal.ai non accetta la chiave del server: controlla FAL_KEY nelle variabili d’ambiente di Vercel.':'Chiave fal.ai non valida o cancellata: controllala nelle impostazioni.';
   if(/content.?policy|nsfw|moderation|flagged|inappropriate|safety (check|filter|system)/.test(low))return'Il modello ha rifiutato immagine o testo per le sue regole sui contenuti: cambia l’input e riprova.';
   if(status===429)return'Troppe richieste insieme: attendi qualche secondo e riprova.';
-  if(status===404)return'Richiesta o modello non trovato su fal.ai.';
+  if(status===404)return'fal.ai non trova il modello o la richiesta'+(m?' ('+m.slice(0,140)+')':'')+'. Se succede sempre con lo stesso modello, fal.ai potrebbe averlo ritirato.';
   return m?'Il modello ha risposto: '+m:'Errore '+(status||'')+' dal server.';
 }
 function apiUrl(url){
@@ -822,7 +837,7 @@ function renderNeg(k){
 }
 function renderEst(k){
   const m=curModel(k),v=vals(k,m);
-  const p=m.price({...v,dur:+v.dur||0,n:Math.max(1,S.r2v.refs.length),end:!!S.i2v.end,srcDur:vidOf(k)?.dur||0});
+  const p=m.price({...v,dur:+v.dur||0,n:Math.max(1,S.r2v.refs.length),end:!!S.i2v.end,srcDur:vidOf(k)?.dur||0,dims:k==='swp'?dimsOf(S.swp.img):null});
   $('#'+k+'-est').innerHTML=Number.isFinite(p)?`<span>Costo stimato</span><b>${money(p)}</b>`:'<span>Costo</span><b>vedi fal.ai</b>';
 }
 function renderI2V(){
@@ -864,7 +879,7 @@ function renderSwp(){
   for(const b of $$('#swp-what button'))b.setAttribute('aria-pressed',String(b.dataset.v===F.swp.what));
   for(const b of $$('#swp-target button'))b.setAttribute('aria-pressed',String(b.dataset.v===F.swp.target));
   $('#swp-target-field').hidden=person;$('#swp-faces-field').hidden=person;$('#swp-people-field').hidden=!person;$('#swp-prompt-field').hidden=!person;
-  $('#swp-what-hint').textContent=person?'Rifà il video con le persone delle tue foto: cambiano volto, capelli, corporatura e vestiti.':'Cambia solo la faccia: il resto della persona resta com’è.';
+  $('#swp-what-hint').textContent=person?'Rifà il video con le persone delle tue foto: cambiano volto, capelli, corporatura e vestiti.':t==='video'?'Cambiano viso e capelli: vestiti, movimenti, inquadrature e audio restano come sono.':'Cambia solo la faccia: il resto della foto resta com’è.';
   $('#v-swp .go').textContent=person?'Cambia le persone':'Scambia volto';
   if(t==='image'){
     const s=S.swp.img;st.classList.toggle('empty',!s);st.classList.toggle('lit',!!s);
@@ -874,7 +889,7 @@ function renderSwp(){
   }else{
     const s=S.swp.video;st.classList.toggle('empty',!s);st.classList.toggle('lit',!!s);
     st.innerHTML=s?`<video src="${esc(vsrc(s.preview))}" controls playsinline muted preload="metadata"></video><div class="stage-acts"><button class="pill ic" data-act="swp-vid-clear" aria-label="Rimuovi il video">${I.x}</button></div>`
-      :`<div class="pick">${I.film}<strong>${person?'Scegli il video da rifare':'Scegli il video'}</strong><span>${person?'Da 5 a 30 secondi, con le persone ben visibili.':'Va meglio una clip breve in cui il volto si vede bene.'}</span><div class="srcbtns"><button class="small" data-act="src-gal" data-k="swp">Dalla galleria</button><button class="small" data-act="src-file" data-k="swp">Dal telefono</button><button class="small" data-act="src-link" data-k="swp">Da link</button></div></div>`;
+      :`<div class="pick">${I.film}<strong>${person?'Scegli il video da rifare':'Scegli il video'}</strong><span>${person?'Da 5 a 30 secondi, con le persone ben visibili.':'Da 5 a 45 secondi, con il volto ben visibile.'}</span><div class="srcbtns"><button class="small" data-act="src-gal" data-k="swp">Dalla galleria</button><button class="small" data-act="src-file" data-k="swp">Dal telefono</button><button class="small" data-act="src-link" data-k="swp">Da link</button></div></div>`;
     $('#swp-info').textContent=s?[s.name||'Video',s.dur?'durata '+secs(s.dur):'',s.size?(s.size/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':''].filter(Boolean).join(', '):'';
   }
   const f=S.swp.face,f2=S.swp.face2,two=!!f2,where=t==='video'?'nel video':'nella foto';
@@ -884,9 +899,11 @@ function renderSwp(){
   $('#swp-face2').innerHTML=!f?'':f2?`<div class="endhas"><img src="${esc(f2.preview)}" alt=""><span><b>Volto 2</b><br>Va sulla persona del genere indicato.</span><button class="pill ic" data-act="face2-clear" aria-label="Rimuovi il secondo volto">${I.x}</button></div>${gender(2)}`
     :`<button class="endpick" data-act="face2-pick">${I.plus}<span><b>Aggiungi un secondo volto</b> (facoltativo)<br>Per due persone ${where}.</span></button>`;
   if(person)renderPeople();
-  const sv=S.swp.video,ww=$('#swp-warn');ww.hidden=!(person&&sv&&sv.dur&&(sv.dur<5||sv.dur>30));ww.textContent='Per cambiare le persone il video deve durare da 5 a 30 secondi.';
+  const sv=S.swp.video,ww=$('#swp-warn'),lim=person?{min:5,max:30}:t==='video'?swpModel().src:null;
+  ww.hidden=!(lim&&sv&&sv.dur&&(sv.dur<lim.min||sv.dur>lim.max));
+  ww.textContent=person?'Per cambiare le persone il video deve durare da 5 a 30 secondi.':lim?`Per scambiare il volto il video deve durare da ${lim.min} a ${lim.max} secondi.`:'';
   $('#swp-face-hint').textContent=two?`Ogni volto va sulla persona dello stesso genere ${where}. Vanno meglio foto frontali e nitide, con un solo viso.`:'Va meglio una foto frontale e nitida, con un solo viso.';
-  const w=$('#swp-face-warn');w.hidden=!(two&&F.swp.g1===F.swp.g2);w.textContent='Con due volti dello stesso genere il modello non sa chi è chi: potrebbe scambiarli tra loro.';
+  const w=$('#swp-face-warn');w.hidden=!(two&&F.swp.g1===F.swp.g2);w.textContent='Due volti dello stesso genere: il volto 1 va sulla persona a sinistra, il volto 2 su quella a destra.';
   renderModels('swp');renderOpts('swp');
 }
 const renderVid=k=>({swp:renderSwp,snd:renderSnd,ext:renderExt})[k]();
@@ -1128,9 +1145,9 @@ async function pollJob(j){
       if(st.error)throw new FalErr(falMsg(0,{detail:st.error}),0,'model');
       let res;try{res=await falResult(j.req)}catch(e){if(e.kind!=='api'&&soft(e))return;throw e}
       const step=j.steps[j.si];
-      const vid=Array.isArray(res?.video)?res.video[0]:res?.video;
-      const out=step==='frame'?res?.images?.[0]?.url:(vid?.url||res?.image?.url);
-      const media=step!=='frame'&&!vid?.url&&res?.image?.url?'image':'video';
+      const vid=Array.isArray(res?.video)?res.video[0]:res?.video,img=res?.image?.url||res?.images?.[0]?.url;
+      const out=step==='frame'?res?.images?.[0]?.url:(vid?.url||img);
+      const media=step!=='frame'&&!vid?.url&&img?'image':'video';
       if(!isHttps(out))throw new FalErr('Il modello non ha restituito un file.',0,'bad');
       j.ctx[step]=out;j.si++;
       if(j.si<j.steps.length)await runStep(j);else finish(j,out,null,media);
@@ -1175,7 +1192,9 @@ async function go(k,btn){
     if(s.dur&&(s.dur<m.src.min||s.dur>m.src.max))return need(`${m.name} accetta video da ${secs(m.src.min)} a ${secs(m.src.max)}: scegli un altro modello.`,'#snd-stage');
     if(m.src.mb&&s.size>m.src.mb*1e6)return need(`${m.name} accetta video fino a ${m.src.mb} MB.`,'#snd-stage')}
   if(k==='swp'&&F.swp.what==='person'){const sv=S.swp.video;if(!sv)return need('Scegli il video da rifare.','#swp-stage');if(!S.swp.people.length)return need('Aggiungi almeno una foto della nuova persona.','#swp-people');if(sv.dur&&(sv.dur<5||sv.dur>30))return need('Il video deve durare da 5 a 30 secondi.','#swp-stage')}
-  else if(k==='swp'){const vid=F.swp.target==='video';if(!(vid?S.swp.video:S.swp.img))return need(vid?'Scegli il video in cui cambiare il volto.':'Scegli la foto in cui cambiare il volto.','#swp-stage');if(!S.swp.face)return need('Scegli il volto da mettere.','#swp-face')}
+  else if(k==='swp'){const vid=F.swp.target==='video',sv=S.swp.video;if(!(vid?sv:S.swp.img))return need(vid?'Scegli il video in cui cambiare il volto.':'Scegli la foto in cui cambiare il volto.','#swp-stage');if(!S.swp.face)return need('Scegli il volto da mettere.','#swp-face');
+    if(vid&&m.src&&sv.dur&&(sv.dur<m.src.min||sv.dur>m.src.max))return need(`Per scambiare il volto il video deve durare da ${m.src.min} a ${m.src.max} secondi.`,'#swp-stage');
+    if(!vid&&!dimsOf(S.swp.img)){try{const im=await loadImg(S.swp.img.preview);S.swp.img.w=im.naturalWidth;S.swp.img.h=im.naturalHeight}catch(e){}}}
   if((m.chain?m.chain.np:m.np)&&!prompt)return need('Scrivi cosa deve succedere nel video.','#'+k+'-prompt');
   btn.disabled=true;setTimeout(()=>{btn.disabled=false},1500);
   const seed=String(v.seed??'').trim();
@@ -1186,7 +1205,7 @@ async function go(k,btn){
   const chain=k==='ext'&&m.chain;
   const j={id:uid(),kind:k,modelId:m.id,modelName:chain?m.name+', dall’ultimo fotogramma':m.name,o,state:'upload',prog:0,created:Date.now(),ctx:{},si:0,
     steps:chain?(F.ext.merge?['frame','clip','merge']:['frame','clip']):['main'],
-    est:m.price({...o,n:S.r2v.refs.length,end:k==='i2v'&&!!S.i2v.end,srcDur:vidOf(k)?.dur||0}),
+    est:m.price({...o,n:S.r2v.refs.length,end:k==='i2v'&&!!S.i2v.end,srcDur:vidOf(k)?.dur||0,dims:k==='swp'?dimsOf(S.swp.img):null}),
     thumb:k==='i2v'?S.i2v.image.preview:k==='r2v'?S.r2v.refs[0].preview:k==='swp'?(F.swp.what==='person'?S.swp.people[0].preview:S.swp.face.preview):null};
   jobs.unshift(j);saveJobs();renderJobs();flash(k);
   setTimeout(()=>$('#'+k+'-jobs .job')?.scrollIntoView({behavior:'smooth',block:'center'}),900);
@@ -1195,7 +1214,7 @@ async function go(k,btn){
     if(k==='i2v'){const two=!!S.i2v.end;o.image=await ensureUrl(S.i2v.image,p=>prog(two?p/2:p));if(two)o.end=await ensureUrl(S.i2v.end,p=>prog(.5+p/2));j.thumb=o.image}
     if(k==='r2v'){const n=S.r2v.refs.length;let d=0;o.refs=await Promise.all(S.r2v.refs.map(r=>ensureUrl(r).then(u=>{prog(++d/n);return u})));j.thumb=o.refs[0]}
     if(k==='swp'&&F.swp.what==='person'){const pp=S.swp.people,n=pp.length+1;let d=0;o.what='person';o.media='video';o.refs=await Promise.all(pp.map(r=>ensureUrl(r).then(u=>{prog(++d/n);return u})));o.video=await ensureUrl(S.swp.video,p=>prog((n-1+p)/n));o.srcDur=S.swp.video.dur||null;j.thumb=o.refs[0]}
-    else if(k==='swp'){const vid=F.swp.target==='video',t=vid?S.swp.video:S.swp.img;o.media=vid?'video':'image';const n=S.swp.face2?3:2;o.face=await ensureUrl(S.swp.face,p=>prog(p/n));if(S.swp.face2){o.face2=await ensureUrl(S.swp.face2,p=>prog((1+p)/n));o.g1=F.swp.g1;o.g2=F.swp.g2}o.target=await ensureUrl(t,p=>prog((n-1+p)/n));j.thumb=o.face;if(vid)o.srcDur=t.dur||null}
+    else if(k==='swp'){const vid=F.swp.target==='video',t=vid?S.swp.video:S.swp.img;o.media=vid?'video':'image';const n=S.swp.face2?3:2;o.face=await ensureUrl(S.swp.face,p=>prog(p/n));if(S.swp.face2){o.face2=await ensureUrl(S.swp.face2,p=>prog((1+p)/n));o.g1=F.swp.g1;o.g2=F.swp.g2}o.target=await ensureUrl(t,p=>prog((n-1+p)/n));j.thumb=o.face;if(vid)o.srcDur=t.dur||null;else{o.dims=dimsOf(t);o.size=fitSize(o.dims)}}
     if(k==='ext'){const s=S.ext.src;o.video=await ensureUrl(s,prog);o.srcDur=s.dur||null;o.parent=s.fromId||null;if(m.opt.mode)o.mode=v.mode}
     if(k==='snd'){const s=S.snd.src;o.video=await ensureUrl(s,prog);o.srcDur=s.dur||null;o.parent=s.fromId||null}
     j.ready=true;
@@ -1257,7 +1276,7 @@ function reuse(h){
   }
   if(k==='swp'){
     F.swp.what='face';const vid=h.o.media==='video';F.swp.target=vid?'video':'image';S.swp.face=h.o.face?{url:h.o.face,preview:h.o.face}:null;S.swp.face2=h.o.face2?{url:h.o.face2,preview:h.o.face2}:null;if(h.o.g1)F.swp.g1=h.o.g1;if(h.o.g2)F.swp.g2=h.o.g2;
-    if(vid)S.swp.video=h.o.target?{url:h.o.target,preview:h.o.target,name:'Video di partenza',dur:h.o.srcDur||null}:null;else S.swp.img=h.o.target?{url:h.o.target,preview:h.o.target}:null;
+    if(vid)S.swp.video=h.o.target?{url:h.o.target,preview:h.o.target,name:'Video di partenza',dur:h.o.srcDur||null}:null;else{S.swp.img=h.o.target?{url:h.o.target,preview:h.o.target}:null;const si=S.swp.img;if(si)loadImg(si.preview).then(im=>{si.w=im.naturalWidth;si.h=im.naturalHeight;if(S.swp.img===si)renderEst('swp')}).catch(()=>{})}
     saveForms();renderSwp();$('#dlg-view').close();show('swp');toast('Impostazioni caricate: cambia quello che vuoi e riprova');return;
   }
   if(k==='snd'){if(h.o.video)S.snd.src={url:h.o.video,preview:h.o.video,name:'Video di partenza',dur:h.o.srcDur||null};F.snd.music=h.o.music||'';$('#snd-music').value=F.snd.music;delete undoP['snd-music']}
